@@ -1,10 +1,9 @@
 /* Sakura Al Arab — Cinematic 3D Restaurant World (Three.js)
-   Saudi-Japanese architectural fusion inspired by the client's reference artwork:
-   - Deep emerald twilight sky, shimmering reflective dark water & floating lotus flowers
-   - Curved crimson-railed Japanese bridge lined with warm glowing lanterns
-   - Multi-tiered dark-timber Japanese pavilion with sweeping upturned tiled roofs & hanging logo noren
+   Saudi-Japanese architectural fusion set in a vibrant Downtown Cityscape:
+   - Deep emerald twilight sky, paved city avenues, crosswalks, sidewalks & streetlamps
+   - Urban plaza & approach leading to the multi-tiered dark-timber Japanese pavilion with hanging logo noren
    - Interlocking Najdi/Diriyah sand-colored mud-brick fortress towers with stepped merlons & triangular vents
-   - Left fused Japanese pagoda tower + waterside terraces + Riyadh skyline (Kingdom Centre & Al Faisaliah)
+   - Left fused Japanese pagoda tower + urban terraces + Riyadh skyline (Kingdom Centre & Al Faisaliah)
    - Physical animated Japanese sliding entrance doors
    - Grand wide interior hall with timber trusses, emerald walls, Najdi accents, panoramic sakura windows,
      indoor sakura tree, 6 interactive raycast-selectable luxury round tables, and photo-textured 3D plates. */
@@ -157,7 +156,6 @@ export async function createWorld(canvas, opts = {}) {
       g.fillStyle = '#c89b6e';
       g.fillRect(0, 0, w, h);
       const r = rng(37);
-      // subtle mud plaster mottling
       for (let i = 0; i < 650; i++) {
         const shade = (r() * 30 - 15) | 0;
         g.fillStyle = `rgba(${198 + shade},${150 + shade},${104 + shade},${0.12 + r() * 0.16})`;
@@ -165,7 +163,6 @@ export async function createWorld(canvas, opts = {}) {
         g.arc(r() * w, r() * h, 4 + r() * 24, 0, 7);
         g.fill();
       }
-      // horizontal adobe courses
       g.strokeStyle = 'rgba(110,72,42,0.18)';
       g.lineWidth = 2;
       for (let y = 0; y < h; y += 26) {
@@ -174,7 +171,6 @@ export async function createWorld(canvas, opts = {}) {
         g.lineTo(w, y + r() * 2);
         g.stroke();
       }
-      // fine sand grain
       for (let i = 0; i < 2000; i++) {
         g.fillStyle = r() > 0.5 ? 'rgba(255,234,204,0.12)' : 'rgba(90,56,30,0.12)';
         g.fillRect(r() * w, r() * h, 2, 2);
@@ -194,7 +190,6 @@ export async function createWorld(canvas, opts = {}) {
       g.fillStyle = bg;
       g.fillRect(0, 0, w, h);
       const r = rng(53);
-      // Soft organic clouding
       for (let i = 0; i < 65; i++) {
         const cx = r() * w, cy = r() * h, rad = 25 + r() * 70;
         const gr = g.createRadialGradient(cx, cy, 2, cx, cy, rad);
@@ -203,7 +198,6 @@ export async function createWorld(canvas, opts = {}) {
         g.fillStyle = gr;
         g.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
       }
-      // Delicate organic curved marble veins (emerald + subtle warm gold)
       for (let i = 0; i < 24; i++) {
         g.strokeStyle =
           i % 4 === 0 ? 'rgba(214,178,112,0.16)' : 'rgba(72,148,120,0.16)';
@@ -281,25 +275,33 @@ export async function createWorld(canvas, opts = {}) {
     [10, 10]
   );
 
-  const bridgePlankTex = ctex(
-    256,
-    256,
-    (g, w, h) => {
-      g.fillStyle = '#4f3322';
-      g.fillRect(0, 0, w, h);
-      const r = rng(29);
-      for (let y = 0; y < 16; y++) {
-        const d = (r() * 20 - 10) | 0;
-        g.fillStyle = `rgb(${84 + d},${54 + d},${36 + d})`;
-        g.fillRect(0, y * 16 + 1, w, 14);
-        g.fillStyle = 'rgba(20,10,5,0.5)';
-        g.fillRect(0, y * 16, w, 1.5);
-      }
-    },
-    [2, 8]
-  );
-
   const paving = tex('assets/tex/paving.jpg', [12, 9]);
+
+  // Downtown Asphalt Road Texture with subtle urban reflections & lane markings
+  const cityRoadTex = ctex(
+    512,
+    512,
+    (g, w, h) => {
+      g.fillStyle = '#1b2226';
+      g.fillRect(0, 0, w, h);
+      const r = rng(77);
+      for (let i = 0; i < 3200; i++) {
+        const v = (r() * 18 - 9) | 0;
+        g.fillStyle = `rgba(${34 + v},${42 + v},${47 + v},0.35)`;
+        g.fillRect(r() * w, r() * h, 2, 2);
+      }
+      // Subtle warm streetlamp light reflection streaks on asphalt
+      const rg = g.createLinearGradient(0, 0, w, 0);
+      rg.addColorStop(0.0, 'rgba(255,188,108,0.06)');
+      rg.addColorStop(0.25, 'rgba(255,188,108,0.14)');
+      rg.addColorStop(0.5, 'rgba(255,205,135,0.2)');
+      rg.addColorStop(0.75, 'rgba(255,188,108,0.14)');
+      rg.addColorStop(1.0, 'rgba(255,188,108,0.06)');
+      g.fillStyle = rg;
+      g.fillRect(0, 0, w, h);
+    },
+    [18, 22]
+  );
 
   const M = {
     wood: S({map: woodTex, color: 0xb6865c, roughness: 0.48, metalness: 0.04}),
@@ -317,6 +319,8 @@ export async function createWorld(canvas, opts = {}) {
       roughness: 0.88,
     }),
     stoneDark: S({map: stoneDeckTex, color: 0x887d72, roughness: 0.34, metalness: 0.12}),
+    sidewalkStone: S({map: stoneDeckTex, color: 0x9b9084, roughness: 0.48, metalness: 0.08}),
+    asphalt: S({map: cityRoadTex, color: 0x2a3338, roughness: 0.42, metalness: 0.24}),
     rock: S({color: 0x2b3230, roughness: 0.92, metalness: 0.05}),
     emeraldWall: S({color: 0x0d362b, roughness: 0.65, metalness: 0.08}),
     emeraldDark: S({color: 0x07231c, roughness: 0.72, metalness: 0.1}),
@@ -324,7 +328,6 @@ export async function createWorld(canvas, opts = {}) {
     emeraldVelvet2: S({color: 0x154d3c, roughness: 0.9}),
     marbleG: S({map: emeraldMarbleTex, roughness: 0.18, metalness: 0.12}),
     floorInt: S({map: paving, color: 0x6b5c4d, roughness: 0.22, metalness: 0.18}),
-    bridgeDeck: S({map: bridgePlankTex, color: 0x9b7252, roughness: 0.34, metalness: 0.1}),
     gold: S({color: 0xd4ae6a, roughness: 0.24, metalness: 0.88}),
     roseGold: S({color: 0xd89f86, roughness: 0.28, metalness: 0.82}),
     paper: S({
@@ -445,7 +448,6 @@ export async function createWorld(canvas, opts = {}) {
 
   /* ===================== REALISTIC CLEAR TWILIGHT SKY DOME, WISPY CLOUDS & STARS ===================== */
   const skyTex = ctex(1024, 512, (g, w, h) => {
-    // Authentic multi-stop twilight blue-hour & warm Arabian sunset horizon gradient
     const gr = g.createLinearGradient(0, 0, 0, h);
     [
       [0.0, '#051521'],
@@ -463,7 +465,6 @@ export async function createWorld(canvas, opts = {}) {
     g.fillStyle = gr;
     g.fillRect(0, 0, w, h);
 
-    // Subtle warm sunset glow behind the Riyadh skyline direction
     const sunGlow = g.createRadialGradient(w * 0.62, h * 0.515, 10, w * 0.62, h * 0.515, w * 0.32);
     sunGlow.addColorStop(0, 'rgba(255,196,136,0.48)');
     sunGlow.addColorStop(0.45, 'rgba(232,144,116,0.2)');
@@ -471,7 +472,6 @@ export async function createWorld(canvas, opts = {}) {
     g.fillStyle = sunGlow;
     g.fillRect(0, 0, w, h);
 
-    // Soft realistic high-altitude wispy twilight clouds catching rose-gold light
     const cr = rng(209);
     for (let i = 0; i < 48; i++) {
       const cx = cr() * w;
@@ -503,7 +503,6 @@ export async function createWorld(canvas, opts = {}) {
     })
   );
 
-  // Subtle twilight stars high in the clear upper sky
   {
     const sr = rng(101);
     const starCount = mobile ? 70 : 160;
@@ -533,92 +532,49 @@ export async function createWorld(canvas, opts = {}) {
     );
   }
 
-  /* ===================== SHIMMERING REFLECTIVE DARK EMERALD WATER ===================== */
-  const WATER_Y = -1.35;
-  const waterUniforms = {uTime: {value: 0}};
-  const waterMat = new THREE.ShaderMaterial({
-    uniforms: waterUniforms,
-    vertexShader: `
-      varying vec3 vWorld;
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        vec4 wp = modelMatrix * vec4(position, 1.0);
-        vWorld = wp.xyz;
-        gl_Position = projectionMatrix * viewMatrix * wp;
-      }
-    `,
-    fragmentShader: `
-      uniform float uTime;
-      varying vec3 vWorld;
-      varying vec2 vUv;
-      float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-      float noise(vec2 p){
-        vec2 i=floor(p),f=fract(p);
-        f=f*f*(3.0-2.0*f);
-        return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
-      }
-      void main() {
-        vec2 p = vWorld.xz;
-        // Organic horizontal water ripples (no grid pattern)
-        float n1 = noise(vec2(p.x * 0.28 + uTime * 0.14, p.y * 1.15 - uTime * 0.35));
-        float n2 = noise(vec2(p.x * 0.55 - uTime * 0.1, p.y * 2.3 + uTime * 0.48));
-        float ripple = n1 * 0.65 + n2 * 0.35;
-        float distort = (ripple - 0.5) * 2.8;
+  /* ===================== DOWNTOWN CITY GROUND, PAVED BOULEVARD, SIDEWALKS & STREETLAMPS ===================== */
+  const GROUND_Y = -0.75;
+  const CITY = new THREE.Group();
+  scene.add(CITY);
 
-        // Realistic twilight blue-emerald mirror water base reflecting the clear sky
-        vec3 base = mix(vec3(0.024, 0.088, 0.105), vec3(0.058, 0.165, 0.188), ripple);
+  // Expansive downtown asphalt street network stretching around the restaurant district
+  const roadMesh = add(new THREE.PlaneGeometry(1100, 1100), M.asphalt, 0, GROUND_Y, -40, CITY, -Math.PI / 2);
+  roadMesh.receiveShadow = !mobile;
 
-        // Soft warm twilight horizon reflection band across distant water
-        float horizonGlow = smoothstep(10.0, -90.0, p.y) * 0.24;
-        base += vec3(0.45, 0.30, 0.24) * horizonGlow;
+  // Main cross-avenue in front of the restaurant (z = 29..46) & perpendicular side street on the right (x = 34..48)
+  const laneMarkMat = new THREE.MeshBasicMaterial({color: 0xd8c398, transparent: true, opacity: 0.72});
+  const whiteStripeMat = new THREE.MeshBasicMaterial({color: 0xe6dfd0, transparent: true, opacity: 0.78});
 
-        // Soft vertical golden reflection columns from pavilion facade, bridge lanterns & side terraces
-        float px = p.x + distort * 0.65;
-        float frontBand = smoothstep(54.0, 5.0, p.y) * smoothstep(-26.0, 5.5, p.y);
-        float pavilionCol = exp(-pow(px * 0.075, 2.0)) * frontBand;
-        float leftWinCol = exp(-pow((px + 9.0) * 0.16, 2.0)) * frontBand * 0.85;
-        float rightWinCol = exp(-pow((px - 9.0) * 0.16, 2.0)) * frontBand * 0.85;
-        float leftTerrace = exp(-pow((px + 23.0) * 0.14, 2.0)) * smoothstep(32.0, 4.0, p.y) * 0.72;
-        float rightTerrace = exp(-pow((px - 22.0) * 0.14, 2.0)) * smoothstep(32.0, 4.0, p.y) * 0.72;
+  // Dashed center/lane lines along the foreground downtown avenue
+  for (let lx = -140; lx <= 140; lx += 8.5) {
+    if (Math.abs(lx) < 8) continue;
+    add(box(4.2, 0.02, 0.24), laneMarkMat, lx, GROUND_Y + 0.015, 37.5, CITY);
+  }
+  // Pedestrian crosswalk stripes leading up to the restaurant entrance boulevard
+  for (let i = -5; i <= 5; i++) {
+    add(box(0.65, 0.02, 4.2), whiteStripeMat, i * 1.45, GROUND_Y + 0.015, 31.2, CITY);
+  }
 
-        // Lantern reflection streaks flanking the curved red bridge
-        float bridgeBand = smoothstep(31.0, 7.0, p.y) * smoothstep(4.5, 9.0, p.y);
-        float bridgeLan = (exp(-pow((px + 4.3) * 0.42, 2.0)) + exp(-pow((px - 4.3) * 0.42, 2.0))) * bridgeBand;
-
-        float shimmer = 0.52 + 0.48 * smoothstep(0.28, 0.82, n2);
-        float spark = pow(smoothstep(0.62, 0.96, n2), 3.0);
-
-        float warmMask = pavilionCol * 0.78 + leftWinCol * 0.55 + rightWinCol * 0.55 + leftTerrace * 0.6 + rightTerrace * 0.6 + bridgeLan * 0.75;
-        vec3 goldRefl = vec3(1.0, 0.65, 0.26) * warmMask * shimmer;
-        goldRefl += vec3(1.0, 0.88, 0.62) * spark * warmMask * 0.55;
-
-        // Soft pink sakura reflection wash near left & right shores
-        float pinkSide = (exp(-pow((px + 17.5) * 0.095, 2.0)) + exp(-pow((px - 18.0) * 0.095, 2.0))) * smoothstep(40.0, 4.0, p.y);
-        vec3 pinkRefl = vec3(0.92, 0.45, 0.62) * pinkSide * 0.24 * (0.6 + 0.4 * n1);
-
-        vec3 col = base + goldRefl + pinkRefl;
-
-        // Clear twilight horizon blend
-        float dist = length(vWorld - cameraPosition);
-        float fogF = 1.0 - exp(-pow(dist * 0.00145, 2.0));
-        col = mix(col, vec3(0.086, 0.22, 0.258), clamp(fogF, 0.0, 0.85));
-
-        gl_FragColor = vec4(col, 1.0);
-      }
-    `,
-  });
-  add(new THREE.PlaneGeometry(1100, 1100), waterMat, 0, WATER_Y, -40, null, -Math.PI / 2);
+  // Tall modern downtown streetlamps lining the boulevard & sidewalks
+  function streetLamp(x, y, z, parent = CITY) {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    parent.add(g);
+    add(cyl(0.14, 0.22, 0.55, 10), M.ink, 0, 0.275, 0, g);
+    add(cyl(0.065, 0.11, 5.4, 10), M.ink, 0, 3.2, 0, g);
+    add(box(0.95, 0.08, 0.16), M.ink, 0, 5.9, 0, g);
+    add(box(0.55, 0.16, 0.28), M.paperSoft, 0, 5.8, 0, g);
+    glow(0, 5.72, 0, 2.6, g);
+    return g;
+  }
 
   /* ===================== ARCHITECTURAL HELPERS ===================== */
-  // Authentic curved Japanese Irimoya (sweeping hipped-and-curved) tiled roof generator
   function buildJapaneseRoof(w, d, h, overhang = 2.2, curveUp = 0.55) {
     const g = new THREE.Group();
     const W2 = w / 2 + overhang;
     const D2 = d / 2 + overhang;
     const ridgeW = Math.max(0.6, w * 0.48);
 
-    // Parametric curved 4-slope roof mesh
     const segX = 18,
       segZ = 14;
     const pos = [],
@@ -626,26 +582,22 @@ export async function createWorld(canvas, opts = {}) {
       idx = [];
 
     for (let iz = 0; iz <= segZ; iz++) {
-      const vz = iz / segZ; // 0..1
-      const zNorm = vz * 2 - 1; // -1..1
+      const vz = iz / segZ;
+      const zNorm = vz * 2 - 1;
       for (let ix = 0; ix <= segX; ix++) {
         const vx = ix / segX;
         const xNorm = vx * 2 - 1;
         const x = xNorm * W2;
         const z = zNorm * D2;
 
-        // Distance from central ridge segment [-ridgeW/2, ridgeW/2] at z=0
         const dxRidge = Math.max(0, Math.abs(x) - ridgeW * 0.5);
         const tX = dxRidge / Math.max(0.001, W2 - ridgeW * 0.5);
         const tZ = Math.abs(z) / D2;
-        const t = Math.max(tX, tZ); // 0 at ridge, 1 at outer eave
+        const t = Math.max(tX, tZ);
 
-        // Concave Japanese roof curve (steep near ridge, flaring flat then curving up at eaves)
         let y = h * Math.pow(1 - t, 1.48);
-        // Upturned corners (*sori*)
         const corner = Math.pow(Math.abs(xNorm) * Math.abs(zNorm), 2.1);
         y += corner * curveUp;
-        // Slight upturned eave lip all around
         y += Math.pow(t, 4.0) * (curveUp * 0.28);
 
         pos.push(x, y, z);
@@ -674,17 +626,13 @@ export async function createWorld(canvas, opts = {}) {
     roofMesh.receiveShadow = !mobile;
     g.add(roofMesh);
 
-    // Warm dark timber underside soffit panel slightly below roof eaves
     add(box(w + overhang * 1.45, 0.24, d + overhang * 1.45), M.woodDark, 0, 0.05, 0, g);
-
-    // Ornate ridge beam (mune) with upturned golden finials
     add(box(ridgeW + 0.8, 0.34, 0.42), M.woodDeep, 0, h + 0.14, 0, g);
     add(box(ridgeW + 1.1, 0.12, 0.5), M.gold, 0, h + 0.32, 0, g);
     [-1, 1].forEach(sd => {
       add(box(0.45, 0.65, 0.42), M.gold, sd * (ridgeW * 0.5 + 0.55), h + 0.42, 0, g, 0, 0, sd * -0.25);
     });
 
-    // Exposed wooden rafter tails along front & back eaves
     const rCount = Math.min(24, Math.max(8, Math.round(w * 0.9)));
     for (let i = 0; i <= rCount; i++) {
       const rx = -W2 * 0.92 + (i / rCount) * (W2 * 1.84);
@@ -695,7 +643,6 @@ export async function createWorld(canvas, opts = {}) {
     return g;
   }
 
-  // Authentic glowing Japanese lantern (Andon / Tōrō)
   function japaneseLantern(x, y, z, scale = 1, parent, withPost = true) {
     const g = new THREE.Group();
     g.position.set(x, y, z);
@@ -706,15 +653,12 @@ export async function createWorld(canvas, opts = {}) {
       add(box(0.24 * s, 0.45 * s, 0.24 * s), M.woodDeep, 0, 0.55 * s, 0, g);
     }
     const baseY = withPost ? 0.78 * s : 0;
-    // Glowing paper core
     add(box(0.34 * s, 0.56 * s, 0.34 * s), M.paper, 0, baseY + 0.3 * s, 0, g);
-    // Corner wooden lattice posts
     [-0.18, 0.18].forEach(ox =>
       [-0.18, 0.18].forEach(oz =>
         add(box(0.045 * s, 0.62 * s, 0.045 * s), M.woodDeep, ox * s, baseY + 0.3 * s, oz * s, g)
       )
     );
-    // Mid frame bar & cap roof
     add(box(0.42 * s, 0.05 * s, 0.42 * s), M.woodDeep, 0, baseY + 0.02 * s, 0, g);
     add(box(0.46 * s, 0.06 * s, 0.46 * s), M.woodDeep, 0, baseY + 0.61 * s, 0, g);
     add(new THREE.ConeGeometry(0.38 * s, 0.22 * s, 4), M.roofTile, 0, baseY + 0.74 * s, 0, g, 0, Math.PI / 4);
@@ -723,7 +667,6 @@ export async function createWorld(canvas, opts = {}) {
     return g;
   }
 
-  // Hanging vertical wooden lantern (flanking the entrance noren)
   function hangingLantern(x, y, z, s = 1, parent) {
     const g = new THREE.Group();
     g.position.set(x, y, z);
@@ -743,18 +686,15 @@ export async function createWorld(canvas, opts = {}) {
     return g;
   }
 
-  // Authentic Najdi stepped triangular crenellations & triangular ventilation openings
   function buildNajdiTower(x, z, radius, height, parent, square = false) {
     const g = new THREE.Group();
-    g.position.set(x, WATER_Y, z);
+    g.position.set(x, GROUND_Y, z);
     (parent || scene).add(g);
 
-    const hTotal = height - WATER_Y;
+    const hTotal = height - GROUND_Y;
     if (square) {
       add(box(radius * 2, hTotal, radius * 2), M.mudLit, 0, hTotal / 2, 0, g);
-      // cornice band
       add(box(radius * 2.12, 0.35, radius * 2.12), M.mudDark, 0, hTotal - 0.15, 0, g);
-      // stepped Najdi merlons along top edges
       const n = Math.max(4, Math.round(radius * 1.4));
       for (let i = 0; i <= n; i++) {
         const off = -radius + (i / n) * (radius * 2);
@@ -768,24 +708,20 @@ export async function createWorld(canvas, opts = {}) {
           add(box(0.45, 0.55, 0.42), M.mudLit, mx, hTotal + 0.85, mz, g);
         });
       }
-      // iconic Najdi triangular furjat cutouts (warm lit inside)
       for (let row = 0; row < 2; row++) {
         for (let k = -2; k <= 2; k++) {
           const fy = hTotal - 2.6 - row * 2.8;
           add(new THREE.ConeGeometry(0.28, 0.48, 3), M.paperSoft, k * (radius * 0.34), fy, radius + 0.04, g, 0, 0, Math.PI);
         }
       }
-      // projecting wooden drainage spouts (marazim)
       [-radius * 0.55, radius * 0.55].forEach(sx =>
         add(box(0.18, 0.16, 1.3), M.woodDeep, sx, hTotal - 0.7, radius + 0.55, g)
       );
     } else {
-      // Tapered circular Diriyah watchtower
       const body = add(cyl(radius * 0.86, radius * 1.12, hTotal, 24), M.mudLit, 0, hTotal / 2, 0, g);
       body.castShadow = !mobile;
       body.receiveShadow = !mobile;
       add(cyl(radius * 0.94, radius * 0.94, 0.38, 24), M.mudDark, 0, hTotal - 0.15, 0, g);
-      // crown of stepped Najdi crenellations
       const merCount = 14;
       for (let k = 0; k < merCount; k++) {
         const a = (k / merCount) * Math.PI * 2;
@@ -794,7 +730,6 @@ export async function createWorld(canvas, opts = {}) {
         add(box(0.68, 0.62, 0.46), M.mudLit, cx, hTotal + 0.32, cz, g, 0, -a);
         add(box(0.38, 0.52, 0.42), M.mudLit, cx, hTotal + 0.82, cz, g, 0, -a);
       }
-      // vertical warm slit & triangular furjat pattern on front half
       for (let k = -3; k <= 3; k++) {
         const a = Math.PI * 0.5 + k * 0.32;
         const rMid = radius * 0.96;
@@ -810,7 +745,6 @@ export async function createWorld(canvas, opts = {}) {
           Math.PI
         );
       }
-      // vertical illuminated narrow window slits
       [-0.45, 0, 0.45].forEach(angOff => {
         const a = Math.PI * 0.5 + angOff;
         const rSlit = radius * 1.01;
@@ -829,51 +763,20 @@ export async function createWorld(canvas, opts = {}) {
     return g;
   }
 
-  /* ===================== STONE ISLAND TERRACE & CURVED RED-RAILED BRIDGE ===================== */
+  /* ===================== DOWNTOWN STONE PLAZA, PROMENADE WALKWAY & CRIMSON RAILINGS ===================== */
   const EXT = new THREE.Group();
   scene.add(EXT);
 
-  // Main restaurant stone island platform (surrounded by water!)
+  // Main restaurant downtown plaza platform
   add(box(44, 1.5, 34), M.stoneDark, 0, -0.76, -9.5, EXT);
   add(new THREE.PlaneGeometry(43.6, 33.6), M.stoneDark, 0, -0.005, -9.5, EXT, -Math.PI / 2);
-  // Stone coping trim around the island front edge
   add(box(44.6, 0.28, 0.65), M.woodDeep, 0, 0.08, 7.35, EXT);
   [-22.1, 22.1].forEach(sx => add(box(0.65, 0.28, 34.4), M.woodDeep, sx, 0.08, -9.5, EXT));
 
-  // Natural dark wet-basalt shoreline rockery along the island edge & foreground banks
-  {
-    const rr = rng(73);
-    const rockGeo = new THREE.DodecahedronGeometry(1, 0);
-    const wetRockMat = S({color: 0x1e2624, roughness: 0.78, metalness: 0.14, flatShading: true});
-    const shoreSpots = [
-      [-8.5, 7.6], [-12.5, 7.9], [-17.5, 8.1], [-22.6, 5.5], [-23.4, -2.5],
-      [8.5, 7.6], [12.5, 7.9], [17.8, 8.1], [22.6, 5.0], [23.5, -3.0],
-      [-6.8, 9.8], [6.8, 10.0], [-14.0, 24.5], [14.5, 24.0],
-      [-18.5, 29.0], [18.8, 28.5],
-    ];
-    shoreSpots.forEach(([rx, rz]) => {
-      for (let k = 0; k < 2; k++) {
-        const sc = 0.55 + rr() * 0.95;
-        const m = add(
-          rockGeo,
-          wetRockMat,
-          rx + (rr() - 0.5) * 2.0,
-          WATER_Y + sc * 0.28,
-          rz + (rr() - 0.5) * 1.8,
-          EXT,
-          rr() * 3,
-          rr() * 3,
-          rr() * 3
-        );
-        m.scale.set(sc * 1.45, sc * 0.52, sc * 1.18);
-      }
-    });
-  }
-
-  // Iconic Wide Arched Wooden/Stone Bridge with Crimson Japanese Railings (z = 29 down to z = 7.1)
-  const bridgeY = z => {
+  // Downtown Stone Promenade Walkway with Crimson Japanese Railings (z = 29 down to z = 7.1)
+  const promenadeY = z => {
     const t = clamp((z - 7.1) / (29.0 - 7.1), 0, 1);
-    return Math.sin(t * Math.PI) * 0.78 - t * 0.15;
+    return -t * 0.15;
   };
   {
     const segs = 22;
@@ -883,130 +786,86 @@ export async function createWorld(canvas, opts = {}) {
       const za = lerp(z0, z1, i / segs);
       const zb = lerp(z0, z1, (i + 1) / segs);
       const zm = (za + zb) * 0.5;
-      const ya = bridgeY(za);
-      const yb = bridgeY(zb);
+      const ya = promenadeY(za);
+      const yb = promenadeY(zb);
       const ym = (ya + yb) * 0.5;
       const dz = zb - za;
       const slope = Math.atan2(yb - ya, dz);
-      // Gently flared bridge width like Image 2 (6.6m at entrance, 8.8m in foreground)
       const tMid = (i + 0.5) / segs;
-      const wBridge = lerp(6.6, 8.8, tMid);
+      const wWalk = lerp(6.6, 9.2, tMid);
 
-      const plank = add(box(wBridge, 0.24, dz + 0.08), M.bridgeDeck, 0, ym - 0.12, zm, EXT, -slope);
-      plank.receiveShadow = !mobile;
-      // Dark side fascia beams
+      const walkDeck = add(box(wWalk, 0.28, dz + 0.08), M.sidewalkStone, 0, ym - 0.14, zm, EXT, -slope);
+      walkDeck.receiveShadow = !mobile;
+      // Golden inlay strip along walkway center
+      add(box(0.12, 0.02, dz + 0.08), M.gold, 0, ym + 0.005, zm, EXT, -slope);
+
       [-1, 1].forEach(sd => {
-        add(box(0.28, 0.44, dz + 0.12), M.woodDeep, sd * (wBridge / 2 + 0.05), ym - 0.18, zm, EXT, -slope);
-        // Crimson lacquered double horizontal rails
-        add(box(0.14, 0.12, dz + 0.14), M.lacquerRed, sd * (wBridge / 2 - 0.06), ym + 0.98, zm, EXT, -slope);
-        add(box(0.11, 0.09, dz + 0.14), M.lacquerRed, sd * (wBridge / 2 - 0.06), ym + 0.52, zm, EXT, -slope);
+        add(box(0.32, 0.46, dz + 0.12), M.woodDeep, sd * (wWalk / 2 + 0.05), ym - 0.18, zm, EXT, -slope);
+        add(box(0.14, 0.12, dz + 0.14), M.lacquerRed, sd * (wWalk / 2 - 0.06), ym + 0.98, zm, EXT, -slope);
+        add(box(0.11, 0.09, dz + 0.14), M.lacquerRed, sd * (wWalk / 2 - 0.06), ym + 0.52, zm, EXT, -slope);
       });
     }
-    // Bridge vertical crimson posts with golden giboshi finial caps + stone support piers
     const postCount = 9;
     for (let i = 0; i <= postCount; i++) {
       const t = i / postCount;
       const pz = lerp(z0, z1, t);
-      const py = bridgeY(pz);
-      const wBridge = lerp(6.6, 8.8, t);
+      const py = promenadeY(pz);
+      const wWalk = lerp(6.6, 9.2, t);
       [-1, 1].forEach(sd => {
-        const px = sd * (wBridge / 2 - 0.06);
+        const px = sd * (wWalk / 2 - 0.06);
         add(box(0.2, 1.24, 0.2), M.lacquerRed, px, py + 0.56, pz, EXT);
         add(cyl(0.08, 0.11, 0.18, 12), M.gold, px, py + 1.25, pz, EXT);
         add(new THREE.SphereGeometry(0.095, 10, 8), M.gold, px, py + 1.38, pz, EXT);
-        // Wooden bridge piers extending down into the reflective water
-        if (i === 2 || i === 5 || i === 7) {
-          const pierH = py - WATER_Y + 0.4;
-          add(cyl(0.26, 0.3, pierH, 12), M.woodDeep, px * 0.92, WATER_Y + pierH / 2 - 0.2, pz, EXT);
-        }
       });
     }
-    // Foreground landing stone plaza beyond bridge (z = 29..42)
-    add(box(13.5, 1.4, 15), M.stoneDark, 0, bridgeY(29) - 0.72, 36.2, EXT);
 
-    // Warm Japanese lanterns lining both sides of the curved bridge & island shoreline
+    // Wide Downtown Sidewalk & Plaza Forecourt (z = 29..46)
+    add(box(96, 1.4, 17), M.sidewalkStone, 0, promenadeY(29) - 0.72, 37.5, EXT);
+    // Raised stone curb edging the downtown street at z = 45.8
+    add(box(120, 0.22, 0.55), M.stoneDark, 0, GROUND_Y + 0.11, 45.8, EXT);
+
+    // Warm Japanese lanterns lining both sides of the promenade & plaza
     [8.2, 14.2, 20.6, 26.8].forEach((lz, idx) => {
-      const ly = bridgeY(lz);
-      const wB = lerp(6.6, 8.8, (lz - z0) / (z1 - z0));
+      const ly = promenadeY(lz);
+      const wW = lerp(6.6, 9.2, (lz - z0) / (z1 - z0));
       [-1, 1].forEach(sd => {
-        japaneseLantern(sd * (wB / 2 + 0.52), ly - 0.18, lz, idx === 3 ? 1.15 : 0.92, EXT, true);
+        japaneseLantern(sd * (wW / 2 + 0.52), ly - 0.18, lz, idx === 3 ? 1.15 : 0.92, EXT, true);
       });
     });
-    // Island waterside perimeter lanterns
+    // Plaza perimeter lanterns & downtown streetlamps
     [-19.5, -13.5, -7.8, 7.8, 13.5, 19.5].forEach(lx => {
       japaneseLantern(lx, 0.02, 6.7, 0.95, EXT, true);
     });
-  }
-
-  // Floating Pink Lotus Flowers & Lily Pads in the foreground reflective water (directly from Image 2!)
-  {
-    const lotusPadMat = S({color: 0x164a35, roughness: 0.7});
-    const lotusPetalMat = S({
-      color: 0xf9b4c8,
-      emissive: 0x8f2d4c,
-      emissiveIntensity: 0.35,
-      roughness: 0.5,
-      side: THREE.DoubleSide,
-    });
-    const lotusSpots = [
-      [-6.8, 24.5], [-9.2, 21.8], [-5.6, 19.2], [-11.4, 17.0], [-8.0, 14.5],
-      [6.5, 25.2], [9.4, 22.0], [5.8, 18.8], [11.2, 16.5], [8.5, 13.8],
-      [-14.2, 12.2], [14.8, 12.5], [-4.8, 27.4], [5.2, 27.6],
-    ];
-    const lr = rng(88);
-    lotusSpots.forEach(([lx, lz]) => {
-      const lg = new THREE.Group();
-      lg.position.set(lx, WATER_Y + 0.03, lz);
-      EXT.add(lg);
-      add(new THREE.CircleGeometry(0.45 + lr() * 0.25, 16), lotusPadMat, 0, 0, 0, lg, -Math.PI / 2);
-      // 8 angled lotus petals
-      for (let p = 0; p < 8; p++) {
-        const a = (p / 8) * Math.PI * 2;
-        const pet = add(
-          new THREE.ConeGeometry(0.12, 0.34, 4),
-          lotusPetalMat,
-          Math.cos(a) * 0.14,
-          0.11,
-          Math.sin(a) * 0.14,
-          lg
-        );
-        pet.rotation.set(Math.sin(a) * 0.55, 0, -Math.cos(a) * 0.55);
-      }
-      add(new THREE.SphereGeometry(0.08, 8, 8), M.gold, 0, 0.1, 0, lg);
+    [-16.5, 16.5, -34.0, 34.0].forEach(sx => {
+      streetLamp(sx, promenadeY(29) - 0.02, 33.5, EXT);
     });
   }
 
   /* ===================== MAIN BUILDING SHELL (SAUDI-JAPANESE FUSION) ===================== */
-  const W = 34; // interior grand hall width
-  const D = 24; // interior grand hall depth (z = 0 to z = -24)
-  const H = 8.6; // grand ceiling height
-  const DW = 5.4; // grand entrance doorway clear width
-  const DH = 4.65; // entrance doorway height
+  const W = 34;
+  const D = 24;
+  const H = 8.6;
+  const DW = 5.4;
+  const DH = 4.65;
 
   const BUILDING = new THREE.Group();
   scene.add(BUILDING);
 
-  // ---- Front Facade Wall (z = 0) with Grand Central Doorway Opening ----
   const sideW = (W - DW) / 2;
   add(box(sideW, H, 0.7), M.emeraldDark, -(DW / 2 + sideW / 2), H / 2, 0, BUILDING);
   add(box(sideW, H, 0.7), M.emeraldDark, DW / 2 + sideW / 2, H / 2, 0, BUILDING);
   add(box(DW + 0.4, H - DH, 0.7), M.emeraldDark, 0, DH + (H - DH) / 2, 0, BUILDING);
 
-  // Rear Wall (z = -D)
   add(box(W + 0.8, H, 0.7), M.emeraldDark, 0, H / 2, -D, BUILDING);
 
-  // Side Walls (x = ±W/2) with LARGE PANORAMIC WINDOWS overlooking the illuminated Sakura gardens!
   [-1, 1].forEach(sd => {
     const wx = sd * (W / 2);
-    // Low dado wall below windows & upper header wall above windows
     add(box(0.65, 1.35, D), M.emeraldDark, wx, 0.675, -D / 2, BUILDING);
     add(box(0.65, H - 5.9, D), M.emeraldDark, wx, 5.9 + (H - 5.9) / 2, -D / 2, BUILDING);
-    // Structural dark timber columns dividing 4 panoramic window bays
     for (let i = 0; i <= 4; i++) {
       const cz = -i * (D / 4);
       add(box(0.75, H, 0.75), M.woodDeep, wx, H / 2, cz, BUILDING);
     }
-    // Delicate wooden mullions & clear glass inside each window bay
     for (let b = 0; b < 4; b++) {
       const bz = -(b + 0.5) * (D / 4);
       add(new THREE.PlaneGeometry(D / 4 - 0.6, 4.5), M.glassWin, wx, 3.6, bz, BUILDING, 0, sd > 0 ? -Math.PI / 2 : Math.PI / 2);
@@ -1018,62 +877,50 @@ export async function createWorld(canvas, opts = {}) {
     }
   });
 
-  // ---- Front Japanese Timber-and-Shoji Illuminated Facade Wings (Left & Right of Entrance) ----
   [-1, 1].forEach(sd => {
     for (let k = 0; k < 3; k++) {
       const bx = sd * (5.2 + k * 3.85);
-      // Warm illuminated shoji/glass facade bay
       add(new THREE.PlaneGeometry(3.3, 4.6), M.shoji, bx, 2.65, 0.42, BUILDING);
-      // Dark cedar structural frame & brass trim around each bay
       add(box(0.28, 5.6, 0.45), M.woodDeep, bx - 1.75, 2.8, 0.45, BUILDING);
       add(box(0.28, 5.6, 0.45), M.woodDeep, bx + 1.75, 2.8, 0.45, BUILDING);
       add(box(3.6, 0.24, 0.45), M.woodDeep, bx, 5.05, 0.45, BUILDING);
       add(box(3.6, 0.1, 0.48), M.gold, bx, 4.92, 0.48, BUILDING);
     }
-    // Front wooden veranda columns & red Japanese balcony balustrade
     for (let k = 0; k < 4; k++) {
       const px = sd * (4.1 + k * 3.7);
       add(cyl(0.22, 0.25, 6.2, 12), M.woodDeep, px, 3.1, 2.4, BUILDING);
       add(box(0.54, 0.35, 0.54), M.stoneDark, px, 0.175, 2.4, BUILDING);
     }
-    // Upper veranda eaves beam
     add(box(12.2, 0.38, 0.42), M.woodDeep, sd * 9.8, 6.1, 2.4, BUILDING);
   });
 
-  // ---- Grand Central Japanese Entrance Porch & SIGNATURE HANGING LOGO BANNER (NOREN) ----
-  // Heavy dark cedar entrance columns
   [-3.25, 3.25].forEach(px => {
     add(box(0.42, 6.6, 0.42), M.woodDeep, px, 3.3, 3.15, BUILDING);
     add(box(0.68, 0.45, 0.68), M.stoneDark, px, 0.225, 3.15, BUILDING);
     add(box(0.5, 0.14, 0.5), M.gold, px, 5.95, 3.15, BUILDING);
-    // Decorative Japanese tokyō roof brackets
     add(box(0.95, 0.22, 0.95), M.woodDark, px, 6.45, 3.15, BUILDING);
   });
-  // Porch header beams
   add(box(7.8, 0.42, 0.48), M.woodDeep, 0, 6.55, 3.15, BUILDING);
   add(box(7.2, 0.24, 0.3), M.woodDark, 0, 5.9, 3.15, BUILDING);
   add(box(6.8, 0.08, 0.34), M.gold, 0, 6.08, 3.16, BUILDING);
 
-  // Entrance gabled canopy roof projecting forward over the bridge landing
   const porchRoof = buildJapaneseRoof(8.8, 4.4, 2.45, 1.55, 0.58);
   porchRoof.position.set(0, 6.65, 2.55);
   BUILDING.add(porchRoof);
 
-  // SIGNATURE HANGING FABRIC BANNER (NOREN) with actual Sakura Al Arab circular logo (from BOTH reference images!)
+  // SIGNATURE HANGING FABRIC BANNER (NOREN) with Sakura Al Arab circular logo
   {
     const norenCanvas = document.createElement('canvas');
     norenCanvas.width = 512;
     norenCanvas.height = 512;
     const ng = norenCanvas.getContext('2d');
     const drawNoren = logoImg => {
-      // Rich woven ivory/cream Japanese linen backdrop
       const gr = ng.createLinearGradient(0, 0, 0, 512);
       gr.addColorStop(0, '#f3e5cf');
       gr.addColorStop(0.5, '#fbf1e1');
       gr.addColorStop(1, '#e6d3b6');
       ng.fillStyle = gr;
       ng.fillRect(0, 0, 512, 512);
-      // Subtle vertical fabric weave
       ng.strokeStyle = 'rgba(130,96,64,0.08)';
       ng.lineWidth = 2;
       for (let x = 0; x < 512; x += 8) {
@@ -1082,7 +929,6 @@ export async function createWorld(canvas, opts = {}) {
         ng.lineTo(x, 512);
         ng.stroke();
       }
-      // Refined double gold-emerald frame border
       ng.strokeStyle = '#c9a66b';
       ng.lineWidth = 10;
       ng.strokeRect(20, 20, 472, 472);
@@ -1126,30 +972,23 @@ export async function createWorld(canvas, opts = {}) {
       roughness: 0.78,
       side: THREE.DoubleSide,
     });
-    // Hanging brass rod + ceremonial fabric banner centered over the entrance
     add(cyl(0.055, 0.055, 4.1, 12), M.gold, 0, 5.95, 3.36, BUILDING, 0, 0, Math.PI / 2);
     const banner = add(new THREE.PlaneGeometry(3.45, 2.55), norenMat, 0, 4.65, 3.36, BUILDING);
     banner.name = 'norenBanner';
   }
 
-  // Two signature vertical glowing lanterns flanking the noren banner
   hangingLantern(-3.95, 4.35, 3.35, 1.05, BUILDING);
   hangingLantern(3.95, 4.35, 3.35, 1.05, BUILDING);
 
-  // ---- GRAND MULTI-TIERED SWEEPING JAPANESE PAVILION ROOFS ----
-  // Lower main wide sweeping curved roof over the entire pavilion
   const mainRoof = buildJapaneseRoof(W - 1.5, D + 1.5, 4.8, 3.6, 1.15);
   mainRoof.position.set(0, H + 0.15, -D / 2 + 0.4);
   BUILDING.add(mainRoof);
 
-  // Upper 2nd-story Japanese clerestory pavilion rising centrally above the main roof (exact silhouette of Image 2!)
   {
     const UP = new THREE.Group();
     UP.position.set(0, H + 3.4, -7.2);
     BUILDING.add(UP);
-    // Clerestory dark wood box with warm glowing shoji windows all around
     add(box(15.2, 3.2, 10.6), M.woodDeep, 0, 1.6, 0, UP);
-    // Illuminated upper shoji window bands (front, left, right)
     for (let i = -2; i <= 2; i++) {
       add(new THREE.PlaneGeometry(2.3, 2.1), M.shoji, i * 2.8, 1.65, 5.34, UP);
     }
@@ -1158,25 +997,21 @@ export async function createWorld(canvas, opts = {}) {
         add(new THREE.PlaneGeometry(2.4, 2.1), M.shoji, sd * 7.64, 1.65, i * 3.0, UP, 0, sd * (Math.PI / 2));
       }
     });
-    // Balcony wraparound railing
     add(box(16.4, 0.25, 11.8), M.woodDark, 0, 0.12, 0, UP);
     add(box(16.4, 0.12, 0.12), M.lacquerRed, 0, 0.85, 5.85, UP);
-    // Upper sweeping upturned Japanese roof
     const upperRoof = buildJapaneseRoof(15.6, 11.0, 3.6, 2.75, 0.95);
     upperRoof.position.set(0, 3.2, 0);
     UP.add(upperRoof);
   }
 
-  // ---- FUSED LEFT-REAR NAJDI BASE + TRADITIONAL 3-TIER JAPANESE PAGODA TOWER (clear outside x=-17.5 wall!) ----
+  // ---- FUSED LEFT-REAR NAJDI BASE + TRADITIONAL 3-TIER JAPANESE PAGODA TOWER ----
   {
     const LP = new THREE.Group();
     LP.position.set(-22.2, 0, -14.5);
     BUILDING.add(LP);
 
-    // Najdi sand-colored mud-brick fortress base rising from the water outside the left dining hall wall
     buildNajdiTower(0, 0, 4.3, 9.6, LP, true);
 
-    // 3-Tier traditional Japanese wooden pagoda rising directly above the Najdi fortress base!
     let py = 9.8;
     for (let tier = 0; tier < 3; tier++) {
       const tw = 6.8 - tier * 1.15;
@@ -1196,7 +1031,6 @@ export async function createWorld(canvas, opts = {}) {
       LP.add(tRoof);
       py += th + (1.3 - tier * 0.12);
     }
-    // Golden Sōrin spire crowning the pagoda
     add(cyl(0.08, 0.16, 4.4, 10), M.gold, 0, py + 2.1, 0, LP);
     for (let r = 0; r < 5; r++) {
       add(cyl(0.46 - r * 0.06, 0.46 - r * 0.06, 0.08, 12), M.gold, 0, py + 0.55 + r * 0.55, 0, LP);
@@ -1204,24 +1038,22 @@ export async function createWorld(canvas, opts = {}) {
     glow(0, py + 3.8, 0, 2.2, LP);
   }
 
-  // ---- FUSED RIGHT-REAR MONUMENTAL DIRIYAH / NAJDI MUD-BRICK FORTRESS & WATCHTOWERS (positioned strictly BEHIND z=-24.5 and outside x=+17.5 so the interior hall stays 100% open!) ----
+  // ---- FUSED RIGHT-REAR MONUMENTAL DIRIYAH / NAJDI MUD-BRICK FORTRESS & WATCHTOWERS ----
   {
     const RF = new THREE.Group();
     BUILDING.add(RF);
 
-    // Monumental Diriyah citadel rising majestically directly behind the Japanese pavilion roofs
     buildNajdiTower(9.5, -29.2, 4.4, 23.6, RF, false);
     buildNajdiTower(17.8, -28.0, 3.9, 20.6, RF, false);
     buildNajdiTower(22.6, -16.5, 3.4, 15.8, RF, true);
     buildNajdiTower(1.0, -30.5, 3.8, 18.8, RF, true);
 
-    // Connecting mud-brick curtain walls with stepped triangular Najdi crenellations & furjat vents
     const wallConnect = (x, z, w, h, d, ry = 0) => {
       const wg = new THREE.Group();
-      wg.position.set(x, WATER_Y, z);
+      wg.position.set(x, GROUND_Y, z);
       wg.rotation.y = ry;
       RF.add(wg);
-      const ht = h - WATER_Y;
+      const ht = h - GROUND_Y;
       add(box(w, ht, d), M.mudLit, 0, ht / 2, 0, wg);
       add(box(w + 0.2, 0.35, d + 0.2), M.mudDark, 0, ht - 0.15, 0, wg);
       const count = Math.max(4, Math.floor(w / 1.15));
@@ -1240,18 +1072,15 @@ export async function createWorld(canvas, opts = {}) {
     wallConnect(5.2, -29.8, 9.5, 14.8, 4.0, 0.0);
   }
 
-  // ---- WATERSIDE OUTDOOR TERRACES (Directly matching Reference Image 2!) ----
-  // Left lakeside dining terrace with warm glowing parasols (x = -19..-29, z = 5..-4)
+  // ---- DOWNTOWN OUTDOOR PATIO TERRACES ----
   {
     const LT = new THREE.Group();
     EXT.add(LT);
-    add(box(12, 1.4, 11.5), M.stoneDark, -25.5, -0.74, 0.5, LT);
-    // Low crimson-and-timber waterside railing
+    add(box(12, 1.4, 11.5), M.sidewalkStone, -25.5, -0.74, 0.5, LT);
     add(box(12, 0.12, 0.14), M.lacquerRed, -25.5, 0.85, 6.1, LT);
     for (let i = 0; i <= 5; i++) {
       add(box(0.14, 0.9, 0.14), M.woodDeep, -31.2 + i * 2.28, 0.45, 6.1, LT);
     }
-    // 2 elegant warm-lit outdoor parasols + bistro tables
     [
       [-23.5, 2.2],
       [-27.8, 1.4],
@@ -1264,13 +1093,11 @@ export async function createWorld(canvas, opts = {}) {
     });
   }
 
-  // Right waterside covered wooden Japanese lounge pavilion (x = 18..29, z = 4.5..-3.5)
   {
     const RP = new THREE.Group();
     RP.position.set(23.5, 0, 1.2);
     EXT.add(RP);
-    add(box(10.5, 1.4, 8.6), M.stoneDark, 0, -0.74, 0, RP);
-    // 4 timber posts + curved Japanese pavilion roof
+    add(box(10.5, 1.4, 8.6), M.sidewalkStone, 0, -0.74, 0, RP);
     [-4.3, 4.3].forEach(px =>
       [-3.3, 3.3].forEach(pz => add(cyl(0.16, 0.18, 3.4, 10), M.woodDeep, px, 1.7, pz, RP))
     );
@@ -1284,12 +1111,10 @@ export async function createWorld(canvas, opts = {}) {
   }
 
   /* ===================== PHYSICAL ANIMATED JAPANESE SLIDING DOORS ===================== */
-  // Two richly detailed Kumiko/Shoji dark-wood & frosted glass sliding doors at z = 0.25
   const DOORS = new THREE.Group();
   DOORS.position.set(0, 0, 0.22);
   BUILDING.add(DOORS);
 
-  // Doorway frame & brass sliding track
   add(box(DW + 0.6, 0.24, 0.62), M.woodDeep, 0, DH + 0.12, 0, DOORS);
   add(box(DW + 0.4, 0.06, 0.55), M.gold, 0, 0.03, 0, DOORS);
   [-DW / 2 - 0.18, DW / 2 + 0.18].forEach(sx => add(box(0.36, DH + 0.2, 0.62), M.woodDeep, sx, DH / 2, 0, DOORS));
@@ -1308,15 +1133,11 @@ export async function createWorld(canvas, opts = {}) {
     const dg = new THREE.Group();
     const wD = DW / 2 + 0.08;
     const hD = DH - 0.06;
-    // Translucent warm shoji/frosted glass panel
     add(box(wD - 0.24, hD - 0.9, 0.06), doorGlassMat, 0, hD / 2 + 0.22, 0, dg);
-    // Solid dark cedar kickplate base
     add(box(wD, 0.85, 0.14), M.woodDeep, 0, 0.425, 0, dg);
-    // Outer stiles & top rail
     add(box(0.18, hD, 0.15), M.woodDeep, -wD / 2 + 0.09, hD / 2, 0, dg);
     add(box(0.18, hD, 0.15), M.woodDeep, wD / 2 - 0.09, hD / 2, 0, dg);
     add(box(wD, 0.2, 0.15), M.woodDeep, 0, hD - 0.1, 0, dg);
-    // Delicate Japanese kumiko wooden lattice grid
     for (let i = 1; i <= 3; i++) {
       const gx = -wD / 2 + (i * wD) / 4;
       add(box(0.055, hD - 0.95, 0.11), M.woodDark, gx, hD / 2 + 0.22, 0, dg);
@@ -1325,7 +1146,6 @@ export async function createWorld(canvas, opts = {}) {
       const gy = 0.85 + (j * (hD - 1.05)) / 6;
       add(box(wD - 0.2, 0.055, 0.11), M.woodDark, 0, gy, 0, dg);
     }
-    // Brushed gold vertical pull handle on the meeting edge
     const hx = side * (-wD / 2 + 0.26);
     add(cyl(0.032, 0.032, 0.88, 10), M.gold, hx, 1.55, 0.12, dg);
     add(cyl(0.032, 0.032, 0.88, 10), M.gold, hx, 1.55, -0.12, dg);
@@ -1338,10 +1158,9 @@ export async function createWorld(canvas, opts = {}) {
   }
   const doorL = makeSlidingDoor(-1);
   const doorR = makeSlidingDoor(1);
-  let doorOpen = 0; // 0 = closed, 1 = wide open
+  let doorOpen = 0;
   let doorTarget = 0;
 
-  // Generous clickable 3D hit-box covering the grand entrance doors & Noren porch (for user-triggered door approach!)
   const doorHitMesh = add(
     box(DW + 3.2, DH + 2.8, 4.2),
     new THREE.MeshBasicMaterial({visible: false}),
@@ -1377,10 +1196,8 @@ export async function createWorld(canvas, opts = {}) {
     g.restore();
   }
 
-  // Realistic botanical layered Sakura blossom cluster texture (natural light & shadow depth, never flat neon!)
   const blossomTex = ctex(512, 512, g => {
     const r = rng(42);
-    // Fine natural dark-brown cherry twigs inside cluster
     g.strokeStyle = '#331c14';
     g.lineCap = 'round';
     for (let i = 0; i < 11; i++) {
@@ -1390,19 +1207,16 @@ export async function createWorld(canvas, opts = {}) {
       g.quadraticCurveTo(256 + (r() - 0.5) * 240, 270, 256 + (r() - 0.5) * 410, 60 + r() * 190);
       g.stroke();
     }
-    // Deep shaded inner blossoms (creates realistic 3D botanical volume!)
     const deepCols = ['#9c4764', '#b45a78', '#c8708e'];
     for (let i = 0; i < 95; i++) {
       const ang = r() * 6.28, rad = Math.sqrt(r()) * 195;
       drawFlower(g, 256 + Math.cos(ang) * rad, 256 + Math.sin(ang) * rad * 0.92, 13 + r() * 14, deepCols[(r() * 3) | 0], r() * 6.28);
     }
-    // Mid-tone natural blush-pink blossoms
     const midCols = ['#e69ab5', '#f0b2c8', '#dfa0b8', '#f5c4d6'];
     for (let i = 0; i < 115; i++) {
       const ang = r() * 6.28, rad = Math.sqrt(r()) * 215;
       drawFlower(g, 256 + Math.cos(ang) * rad, 248 + Math.sin(ang) * rad * 0.9, 11 + r() * 13, midCols[(r() * 4) | 0], r() * 6.28);
     }
-    // Sunlit pale-blush & ivory upper highlights
     const hiCols = ['#fce2ec', '#fff3f7', '#fad0df'];
     for (let i = 0; i < 65; i++) {
       const ang = r() * 6.28, rad = Math.sqrt(r()) * 185;
@@ -1536,7 +1350,6 @@ export async function createWorld(canvas, opts = {}) {
     return g;
   }
 
-  // Balanced, natural botanical placement of Sakura trees — framing the pavilion, bridge banks & terraces WITHOUT blocking the pagoda, Diriyah towers, or skyline!
   [
     [-12.6, 5.8, 0.92, 1.3, 0],
     [13.2, 5.9, 0.98, 2.7, 0],
@@ -1548,12 +1361,10 @@ export async function createWorld(canvas, opts = {}) {
     [21.8, -10.2, 1.32, 7.2, 0],
     [-22.2, -19.2, 1.28, 8.4, 0],
     [22.5, -18.8, 1.25, 9.6, 0],
-    // Graceful outer shoreline accents far to the sides so the bridge & reflection remain wide open
-    [-23.5, 19.5, 1.18, 11.2, WATER_Y + 0.55],
-    [24.2, 19.0, 1.18, 12.6, WATER_Y + 0.55],
+    [-10.8, 30.2, 1.05, 11.2, -0.15],
+    [11.2, 30.2, 1.05, 12.6, -0.15],
   ].forEach(([x, z, s, sd, y]) => sakura(EXT, x, z, s, sd, y));
 
-  // Graceful Saudi Date Palms rising beside the Najdi fortress towers and terraces
   const palmTrunkMat = S({color: 0x5d442d, roughness: 0.95});
   const palmFrondMat = S({color: 0x1c5932, roughness: 0.78, side: THREE.DoubleSide});
   function palm(x, z, h, seed, y = 0) {
@@ -1605,11 +1416,10 @@ export async function createWorld(canvas, opts = {}) {
     [16.5, -24.0, 13.5, 43, 0],
     [25.5, -15.5, 12.0, 44, 0],
     [29.5, -9.5, 10.5, 45, -0.3],
-    [35.5, -24.5, 11.5, 46, WATER_Y + 0.6],
+    [35.5, -24.5, 11.5, 46, GROUND_Y + 0.1],
   ].forEach(([x, z, h, sd, y]) => palm(x, z, h, sd, y));
 
-  /* ===================== HIGH-REALISM ARCHITECTURAL RIYADH SKYLINE (RIGHT) & JAPANESE PAGODA (LEFT) ===================== */
-  // Photorealistic high-res architectural glass curtain wall texture (sky reflection gradient + mechanical floors + varied office illumination)
+  /* ===================== HIGH-REALISM ARCHITECTURAL RIYADH SKYLINE, DOWNTOWN BUILDINGS & JAPANESE PAGODA ===================== */
   const winTex = ctex(
     512,
     1024,
@@ -1622,11 +1432,9 @@ export async function createWorld(canvas, opts = {}) {
       g.fillStyle = bg;
       g.fillRect(0, 0, w, h);
       const r = rng(21);
-      // Realistic architectural spandrels, mechanical bands & varied warm/cool office floors
       for (let row = 0; row < 64; row++) {
         const y = row * 16;
         const isMech = row % 14 === 6;
-        // Dark horizontal spandrel panel
         g.fillStyle = isMech ? 'rgba(6,16,22,0.85)' : 'rgba(8,22,30,0.62)';
         g.fillRect(0, y, w, isMech ? 12 : 5);
         if (isMech) {
@@ -1637,7 +1445,6 @@ export async function createWorld(canvas, opts = {}) {
         const floorLitProb = 0.18 + r() * 0.52;
         for (let col = 0; col < 16; col++) {
           const x = col * 32;
-          // Glass pane reflection tint
           g.fillStyle = `rgba(145,205,222,${0.08 + r() * 0.1})`;
           g.fillRect(x + 2, y + 5, 28, 10);
           if (r() < floorLitProb) {
@@ -1645,13 +1452,11 @@ export async function createWorld(canvas, opts = {}) {
             const alpha = 0.35 + r() * 0.55;
             g.fillStyle = warm ? `rgba(255,216,158,${alpha})` : `rgba(195,236,245,${alpha * 0.85})`;
             g.fillRect(x + 3, y + 6, 26, 8);
-            // Subtle ceiling light strip inside office
             g.fillStyle = `rgba(255,248,230,${alpha * 0.5})`;
             g.fillRect(x + 5, y + 6, 22, 2);
           }
         }
       }
-      // Crisp brushed-aluminum vertical curtain wall mullions
       for (let x = 0; x < w; x += 32) {
         g.fillStyle = 'rgba(205,232,242,0.28)';
         g.fillRect(x, 0, 2, h);
@@ -1662,7 +1467,6 @@ export async function createWorld(canvas, opts = {}) {
     [1, 2]
   );
 
-  // Photorealistic Kingdom Centre champagne-silver reflective aluminum & glass curtain-wall facade
   const kingdomGlassTex = ctex(
     512,
     1024,
@@ -1680,7 +1484,6 @@ export async function createWorld(canvas, opts = {}) {
         const y = row * 14.2;
         g.fillStyle = 'rgba(22,38,48,0.34)';
         g.fillRect(0, y, w, 3.2);
-        // Subtle architectural horizontal aluminum band
         g.fillStyle = 'rgba(240,250,255,0.22)';
         g.fillRect(0, y + 3.2, w, 1.2);
         for (let col = 0; col < 14; col++) {
@@ -1727,10 +1530,41 @@ export async function createWorld(canvas, opts = {}) {
   });
   const beaconMat = new THREE.MeshBasicMaterial({color: 0xffd58a, toneMapped: false});
 
-  // 1) HIGH-DETAIL KINGDOM CENTRE TOWER (برج المملكة) — Sculpted parabolic silver-glass facade, illuminated arch soffit & glazed truss Sky Bridge!
+  // Surrounding mid-rise downtown buildings flanking the avenue so the restaurant sits right inside a busy city district
+  {
+    const midBlockMat = S({
+      map: winTex,
+      emissiveMap: winTex,
+      emissive: 0xffd69e,
+      emissiveIntensity: 0.48,
+      color: 0x455a64,
+      roughness: 0.36,
+      metalness: 0.45,
+    });
+    const downtownBlocks = [
+      [-48, 22, 16, 17, 14],
+      [-52, 2, 18, 21, 16],
+      [48, 20, 16, 18, 14],
+      [54, -2, 18, 23, 16],
+      [-34, -44, 15, 16, 14],
+      [34, 54, 15, 15, 12],
+      [-36, 54, 16, 14, 12],
+    ];
+    downtownBlocks.forEach(([bx, bz, bw, bh, bd]) => {
+      const bg = new THREE.Group();
+      bg.position.set(bx, GROUND_Y, bz);
+      EXT.add(bg);
+      add(box(bw, bh, bd), midBlockMat, 0, bh / 2, 0, bg);
+      add(box(bw + 0.5, 0.45, bd + 0.5), silverFrameMat, 0, bh + 0.2, 0, bg);
+      // Warm ground-floor retail/cafe storefront glow facing the street
+      add(box(bw * 0.78, 2.2, bd + 0.16), M.paperSoft, 0, 1.3, 0, bg);
+    });
+  }
+
+  // 1) KINGDOM CENTRE TOWER
   {
     const KG = new THREE.Group();
-    KG.position.set(44, WATER_Y, -84);
+    KG.position.set(44, GROUND_Y, -84);
     KG.scale.setScalar(0.76);
     EXT.add(KG);
 
@@ -1757,7 +1591,6 @@ export async function createWorld(canvas, opts = {}) {
     });
     add(kgGeo, kingdomMat, 0, 0, 0, KG);
 
-    // Architectural glowing parabolic arch inner lining (front & back edges)
     [-3.9, 3.9].forEach(az => {
       const archPts = [];
       for (let i = 0; i <= 24; i++) {
@@ -1769,7 +1602,6 @@ export async function createWorld(canvas, opts = {}) {
       KG.add(new THREE.Mesh(tube(archPts, 0.22, 0.22, 24, 8), new THREE.MeshBasicMaterial({color: 0xeaf8ff, toneMapped: false})));
     });
 
-    // Detailed Sky Bridge (enclosed glazed steel truss walkway with top & bottom structural decks)
     add(box(10.6, 0.55, 4.6), silverFrameMat, 0, 75.8, 0, KG);
     add(box(10.6, 0.55, 4.6), silverFrameMat, 0, 73.6, 0, KG);
     add(box(10.2, 1.55, 4.1), new THREE.MeshStandardMaterial({color: 0xfff0d4, emissive: 0xffd59c, emissiveIntensity: 1.1, roughness: 0.1, metalness: 0.4}), 0, 74.7, 0, KG);
@@ -1784,10 +1616,10 @@ export async function createWorld(canvas, opts = {}) {
     glow(0, 62, 5, 16, KG);
   }
 
-  // 2) HIGH-DETAIL AL FAISALIAH TOWER (برج الفيصلية) — Glass pyramid with crisp diagonal ribs, faceted golden geodesic globe & illuminated spire!
+  // 2) AL FAISALIAH TOWER
   {
     const FG = new THREE.Group();
-    FG.position.set(27, WATER_Y, -80);
+    FG.position.set(27, GROUND_Y, -80);
     FG.scale.setScalar(0.84);
     EXT.add(FG);
 
@@ -1806,7 +1638,6 @@ export async function createWorld(canvas, opts = {}) {
       const rw = lerp(4.35, 1.38, y / 56);
       add(box(rw * 1.46, 0.22, rw * 1.46), silverFrameMat, 0, y, 0, FG);
     }
-    // Faceted illuminated geodesic golden sphere ("The Globe") with fine gold wireframe
     add(
       new THREE.IcosahedronGeometry(3.45, 2),
       S({color: 0xffe0a0, emissive: 0xffab3d, emissiveIntensity: 1.25, roughness: 0.12, metalness: 0.45, flatShading: true}),
@@ -1828,14 +1659,13 @@ export async function createWorld(canvas, opts = {}) {
     glow(0, 47, 4, 11, FG);
   }
 
-  // 3) REALISTIC KAFD & MODERN RIYADH SKYLINE TOWERS
+  // 3) KAFD & MODERN RIYADH SKYLINE TOWERS
   {
     const modernTower = (tx, tz, w, h, style) => {
       const tg = new THREE.Group();
-      tg.position.set(tx, WATER_Y, tz);
+      tg.position.set(tx, GROUND_Y, tz);
       EXT.add(tg);
       if (style === 'kafd') {
-        // Crystalline KAFD faceted skyscraper with chamfered glass facets, rooftop crown & architectural light lines
         add(cyl(w * 0.56, w * 0.64, h, 8), skyMatA, 0, h / 2, 0, tg);
         add(cyl(w * 0.24, w * 0.56, h * 0.15, 8), silverFrameMat, 0, h + h * 0.075, 0, tg);
         add(cyl(w * 0.66, w * 0.66, 0.35, 8), silverFrameMat, 0, h * 0.45, 0, tg);
@@ -1871,10 +1701,10 @@ export async function createWorld(canvas, opts = {}) {
     buildNajdiTower(43, -46, 3.5, 13.4, EXT, false);
   }
 
-  // Far-left misty traditional Japanese Pagoda on a sakura headland (matching Image 1 top-left!)
+  // Far-left traditional Japanese Pagoda on a sakura garden knoll
   {
     const DP = new THREE.Group();
-    DP.position.set(-50, WATER_Y, -74);
+    DP.position.set(-50, GROUND_Y, -74);
     EXT.add(DP);
     const hill = add(new THREE.SphereGeometry(22, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), S({color: 0x0c2e25, roughness: 1}), 0, 0, 0, DP);
     hill.scale.y = 0.36;
@@ -1889,28 +1719,26 @@ export async function createWorld(canvas, opts = {}) {
     add(cyl(0.14, 0.2, 6.2, 8), M.gold, 0, py + 2.4, 0, DP);
   }
 
-  // Exterior Warm Architectural Lights (lighting the bridge, facade, noren, terraces, Diriyah fortress & Riyadh skyline!)
+  // Exterior Warm Architectural & Downtown Lights
   warmLight(0, 4.4, 5.2, 58, 22, 0xffb159, false);
   warmLight(-9.5, 4.0, 5.5, 34, 18, 0xffa850, false);
   warmLight(9.5, 4.0, 5.5, 34, 18, 0xffa850, false);
   warmLight(0, 2.8, 16.5, 30, 20, 0xffab52, false);
-  warmLight(12.0, 15.0, -22.0, 95, 44, 0xffad52, false); // bright warm uplight on the Diriyah mud-brick towers!
+  warmLight(0, 4.5, 34.0, 36, 24, 0xffb462, false);
+  warmLight(12.0, 15.0, -22.0, 95, 44, 0xffad52, false);
   warmLight(21.0, 12.0, -14.0, 65, 32, 0xffa84c, false);
-  warmLight(-21.0, 13.5, -10.5, 58, 30, 0xffa850, false); // lights the fused left pagoda & Najdi base!
+  warmLight(-21.0, 13.5, -10.5, 58, 30, 0xffa850, false);
 
   /* ===================== GRAND LUXURIOUS 3D RESTAURANT INTERIOR ===================== */
   const IN = new THREE.Group();
   scene.add(IN);
 
-  // Polished reflective dark stone/wood floor + central grand golden inlaid circle
   const intFloor = add(new THREE.PlaneGeometry(W - 0.6, D - 0.6), M.floorInt, 0, 0.004, -D / 2, IN, -Math.PI / 2);
   intFloor.receiveShadow = !mobile;
   add(new THREE.RingGeometry(5.6, 5.82, 64), M.gold, 0, 0.008, -11.5, IN, -Math.PI / 2);
   add(new THREE.RingGeometry(8.8, 8.95, 64), M.roseGold, 0, 0.008, -11.5, IN, -Math.PI / 2);
 
-  // Deep emerald ceiling soffit + grand traditional Japanese dark-timber exposed beam structure!
   add(new THREE.PlaneGeometry(W, D), M.emeraldDark, 0, H - 0.05, -D / 2, IN, Math.PI / 2);
-  // Heavy transverse timber roof beams + longitudinal ridge purlins + glowing warm cove strips
   for (let i = 0; i <= 6; i++) {
     const bz = -1.2 - i * ((D - 2.4) / 6);
     add(box(W - 0.8, 0.42, 0.36), M.woodDeep, 0, H - 0.25, bz, IN);
@@ -1919,7 +1747,6 @@ export async function createWorld(canvas, opts = {}) {
   [-11.5, -5.8, 0, 5.8, 11.5].forEach(bx => {
     add(box(0.32, 0.36, D - 0.8), M.woodDeep, bx, H - 0.28, -D / 2, IN);
   });
-  // Coffered golden ceiling rings above the grand central dining hall
   [4.8, 3.1].forEach((r, idx) =>
     add(
       new THREE.TorusGeometry(r, 0.065, 8, 64),
@@ -1932,20 +1759,17 @@ export async function createWorld(canvas, opts = {}) {
     )
   );
 
-  // Deep Emerald Interior Walls + Japanese Vertical Timber Kōshi Slats + Saudi Najdi Arch Niches!
   add(new THREE.PlaneGeometry(W - 0.6, H), M.emeraldWall, 0, H / 2, -D + 0.38, IN);
-  // Inner front wall surface (flanking the doorway)
   add(new THREE.PlaneGeometry(sideW, H), M.emeraldWall, -(DW / 2 + sideW / 2), H / 2, -0.38, IN, 0, Math.PI);
   add(new THREE.PlaneGeometry(sideW, H), M.emeraldWall, DW / 2 + sideW / 2, H / 2, -0.38, IN, 0, Math.PI);
 
-  // Vertical dark-timber Japanese slat screens (kōshi) on back wall & between side windows
   {
     const slat = new THREE.InstancedMesh(box(0.085, H - 0.5, 0.14), M.wood, 180);
     const m4 = new THREE.Matrix4();
     let sk = 0;
     for (let i = 0; i < 120; i++) {
       const sx = -W / 2 + 0.8 + (i * (W - 1.6)) / 120;
-      if (Math.abs(sx) < 5.6) continue; // leave central Fuji mural clear
+      if (Math.abs(sx) < 5.6) continue;
       m4.makeTranslation(sx, H / 2, -D + 0.48);
       slat.setMatrixAt(sk++, m4);
     }
@@ -1954,7 +1778,6 @@ export async function createWorld(canvas, opts = {}) {
   }
 
   /* ===================== SAUDI HERITAGE TEXTURES, FOCAL PAINTING & CURATED 3D ARTIFACTS ===================== */
-  // Authentic Saudi Al-Sadu geometric woven textile texture
   const saduTex = ctex(
     512,
     256,
@@ -1978,7 +1801,6 @@ export async function createWorld(canvas, opts = {}) {
         g.fillStyle = col;
         g.fillRect(0, y, w, bh);
       });
-      // Geometric Sadu diamond & triangular shajara motifs along central band
       for (let x = 0; x < w; x += 32) {
         g.fillStyle = '#efe2ca';
         g.beginPath();
@@ -1996,7 +1818,6 @@ export async function createWorld(canvas, opts = {}) {
         g.lineTo(x + 9, 128);
         g.closePath();
         g.fill();
-        // Sawtooth triangles along top/bottom crimson bands
         g.fillStyle = '#d4a65a';
         g.beginPath();
         g.moveTo(x, 74);
@@ -2014,14 +1835,12 @@ export async function createWorld(canvas, opts = {}) {
   );
   const saduMat = S({map: saduTex, roughness: 0.92, metalness: 0.02});
 
-  // Authentic Carved & Painted Najdi Wooden Door Motif (نقش باب نجدي تقليدي)
   const najdiDoorTex = ctex(
     256,
     512,
     (g, w, h) => {
       g.fillStyle = '#4a2b17';
       g.fillRect(0, 0, w, h);
-      // Vertical planks & dark framing
       g.strokeStyle = '#241208';
       g.lineWidth = 4;
       for (let x = 32; x < w; x += 32) {
@@ -2030,7 +1849,6 @@ export async function createWorld(canvas, opts = {}) {
         g.lineTo(x, h);
         g.stroke();
       }
-      // Painted Najdi crossbeams with red, turquoise, ochre & white geometric zigzags & medallions
       [70, 210, 350, 445].forEach(by => {
         g.fillStyle = '#8b212a';
         g.fillRect(10, by, w - 20, 46);
@@ -2044,7 +1862,6 @@ export async function createWorld(canvas, opts = {}) {
           g.lineTo(x + 24, by + 36);
           g.fill();
         }
-        // Brass decorative studs
         g.fillStyle = '#f2d490';
         for (let x = 28; x < w - 20; x += 44) {
           g.beginPath();
@@ -2052,7 +1869,6 @@ export async function createWorld(canvas, opts = {}) {
           g.fill();
         }
       });
-      // Central painted Najdi rosette medallion
       g.save();
       g.translate(w / 2, 140);
       for (let i = 0; i < 12; i++) {
@@ -2082,27 +1898,22 @@ export async function createWorld(canvas, opts = {}) {
   const copperMat = S({color: 0xc97b42, roughness: 0.28, metalness: 0.82});
   const gypsumMat = S({color: 0xe8dac2, emissive: 0x3b2a16, emissiveIntensity: 0.15, roughness: 0.88});
 
-  // Helper: Sculpted Traditional Saudi Mabkhara (مبخرة نجدية تقليدية مع جمر وبخور)
   const incenseWisps = [];
   function buildMabkhara(x, y, z, scale = 1, parent = IN) {
     const g = new THREE.Group();
     g.position.set(x, y, z);
     g.scale.setScalar(scale);
     parent.add(g);
-    // Stepped Najdi wood & brass base
     add(box(0.46, 0.1, 0.46), M.woodDeep, 0, 0.05, 0, g);
     add(box(0.36, 0.12, 0.36), M.woodDark, 0, 0.16, 0, g);
-    // Tapered stem + upper inverted-pyramid incense bowl with brass stud trim
     add(cyl(0.11, 0.15, 0.26, 4), M.woodDeep, 0, 0.34, 0, g, 0, Math.PI / 4);
     add(cyl(0.34, 0.13, 0.34, 4), M.woodDark, 0, 0.62, 0, g, 0, Math.PI / 4);
-    // Golden brass filigree rim & 4 corner finials
     add(box(0.5, 0.045, 0.5), M.gold, 0, 0.79, 0, g);
     [-0.23, 0.23].forEach(ox =>
       [-0.23, 0.23].forEach(oz => {
         add(new THREE.ConeGeometry(0.055, 0.14, 4), M.gold, ox, 0.88, oz, g, 0, Math.PI / 4);
       })
     );
-    // Brass incense tray & glowing amber oud embers
     add(box(0.36, 0.04, 0.36), M.gold, 0, 0.81, 0, g);
     add(
       new THREE.SphereGeometry(0.11, 10, 8),
@@ -2113,7 +1924,6 @@ export async function createWorld(canvas, opts = {}) {
       g
     );
     glow(0, 0.92, 0, 0.9, g);
-    // Animated translucent rising oud smoke sprites
     for (let i = 0; i < 4; i++) {
       const sp = new THREE.Sprite(
         new THREE.SpriteMaterial({
@@ -2132,7 +1942,6 @@ export async function createWorld(canvas, opts = {}) {
     return g;
   }
 
-  // Helper: Sculpted Saudi Brass Rosewater Sprinkler (مرش ماء الورد) & Heritage Pottery Amphorae
   function buildRosewaterSprinkler(x, y, z, scale = 1, parent = IN) {
     const g = new THREE.Group();
     g.position.set(x, y, z);
@@ -2160,7 +1969,6 @@ export async function createWorld(canvas, opts = {}) {
     return g;
   }
 
-  // Helper: Sculpted Saudi Pierced-Brass Floor Lantern (فانوس نحاسي نجدي مخرّم)
   function buildSaudiFloorLantern(x, y, z, scale = 1, parent = IN) {
     const g = new THREE.Group();
     g.position.set(x, y, z);
@@ -2178,19 +1986,16 @@ export async function createWorld(canvas, opts = {}) {
     return g;
   }
 
-  // ---- GRAND SAUDI DIRIYAH HERITAGE FOCAL PAINTING (replaces Fuji mural!) ----
   {
     const saudiMural = tex('assets/tex/saudi-mural.jpg');
     const MG = new THREE.Group();
     MG.position.set(0, 4.15, -D + 0.56);
     IN.add(MG);
 
-    // Sculpted Najdi gypsum & gilded gallery backdrop border
     add(box(12.2, 6.9, 0.22), M.woodDeep, 0, 0, -0.08, MG);
     add(box(11.7, 6.45, 0.24), M.gold, 0, 0, -0.05, MG);
     add(box(11.4, 6.18, 0.26), M.emeraldDark, 0, 0, -0.02, MG);
 
-    // Museum-grade Saudi Diriyah painting (At-Turaif oasis & desert dunes at golden twilight)
     add(
       new THREE.PlaneGeometry(11.0, 5.85),
       new THREE.MeshStandardMaterial({
@@ -2206,7 +2011,6 @@ export async function createWorld(canvas, opts = {}) {
       MG
     );
 
-    // Top Najdi gypsum triangular crest (جص نجدي) & warm museum picture-lamps illuminating the Saudi painting
     for (let k = -7; k <= 7; k++) {
       add(new THREE.ConeGeometry(0.24, 0.44, 3), gypsumMat, k * 0.78, 3.68, 0.08, MG);
     }
@@ -2217,11 +2021,9 @@ export async function createWorld(canvas, opts = {}) {
     });
   }
 
-  // Two Ornate Pierced-Brass Saudi Floor Lanterns flanking the Saudi Heritage Painting
   buildSaudiFloorLantern(-6.8, 0, -D + 1.45, 1.05, IN);
   buildSaudiFloorLantern(6.8, 0, -D + 1.45, 1.05, IN);
 
-  // Saudi Najdi architectural recessed warm-lit sandstone niches (*كمار / كوات نجدية*) displaying curated Saudi artifacts!
   [-12.2, 12.2].forEach((nx, sideIdx) => {
     const ng = new THREE.Group();
     ng.position.set(nx, 0, -D + 0.55);
@@ -2229,36 +2031,28 @@ export async function createWorld(canvas, opts = {}) {
     add(box(5.2, 7.2, 0.42), M.mudLit, 0, 3.6, 0, ng);
     add(box(3.8, 5.2, 0.46), M.emeraldDark, 0, 3.0, 0.04, ng);
     add(box(4.0, 0.14, 0.52), M.gold, 0, 5.65, 0.05, ng);
-    // Backlit Najdi gypsum triangular geometric crest above each niche
     for (let k = -2; k <= 2; k++) {
       add(new THREE.ConeGeometry(0.3, 0.52, 3), M.paperSoft, k * 0.78, 6.35, 0.24, ng, 0, 0, Math.PI);
     }
-    // Lower Najdi mud-plaster display shelf + curated Saudi heritage artifacts inside each niche!
     add(box(3.6, 0.95, 0.95), M.mudLit, 0, 0.48, 0.42, ng);
     add(box(3.7, 0.08, 1.0), M.gold, 0, 0.98, 0.42, ng);
     if (sideIdx === 0) {
-      // Left Niche: Terracotta & copper Saudi heritage amphorae + golden rosewater sprinkler
       buildHeritageUrn(-1.0, 1.02, 0.45, 1.05, terracottaMat, ng);
       buildRosewaterSprinkler(0.0, 1.02, 0.45, 1.15, ng);
       buildHeritageUrn(1.05, 1.02, 0.45, 0.92, copperMat, ng);
     } else {
-      // Right Niche: Carved Najdi Mabkhara + heritage urn + brass sprinkler
       buildHeritageUrn(-1.05, 1.02, 0.45, 0.95, copperMat, ng);
       buildMabkhara(0.0, 1.02, 0.45, 1.12, ng);
       buildRosewaterSprinkler(1.05, 1.02, 0.45, 1.08, ng);
     }
-    // Traditional painted Najdi wood art panel accent mounted inside upper back of niche
     add(new THREE.PlaneGeometry(2.3, 2.7), najdiDoorMat, 0, 3.8, 0.28, ng);
     hangingLantern(0, 4.95, 0.55, 0.62, ng);
   });
 
-  // ---- CURATED SAUDI ARTIFACT MUSEUM PEDESTALS FLANKING THE GRAND ENTRANCE WALKWAY ----
-  // Ceremonial Woven Al-Sadu Carpet Runner welcoming guests from the doorway into the central dining medallion!
   add(box(3.56, 0.012, 7.72), M.gold, 0, 0.006, -4.1, IN);
   const runnerMat = S({map: saduTex, roughness: 0.9, metalness: 0.02, side: THREE.DoubleSide});
   add(new THREE.PlaneGeometry(3.26, 7.42), runnerMat, 0, 0.024, -4.1, IN, -Math.PI / 2, 0, 0);
 
-  // Left Entrance Pedestal: Sculpted Najdi Mabkhara (مبخرة نجدية) with glowing embers & rising oud smoke!
   {
     const pg = new THREE.Group();
     pg.position.set(-4.6, 0, -5.8);
@@ -2272,7 +2066,6 @@ export async function createWorld(canvas, opts = {}) {
     buildMabkhara(0, 1.18, 0, 1.38, pg);
   }
 
-  // Right Entrance Pedestal: Monumental Ceremonial Golden Saudi Dallah & Finjan Coffee Tray (دلة وفناجيل سعودية)!
   {
     const pg = new THREE.Group();
     pg.position.set(4.6, 0, -5.8);
@@ -2283,9 +2076,7 @@ export async function createWorld(canvas, opts = {}) {
     for (let k = -1; k <= 1; k++) {
       add(new THREE.ConeGeometry(0.14, 0.24, 3), M.paperSoft, k * 0.32, 0.72, 0.59, pg, 0, 0, Math.PI);
     }
-    // Engraved circular brass tray (صينية نحاسية)
     add(cyl(0.48, 0.44, 0.035, 28), M.gold, 0, 1.2, 0, pg);
-    // Monumental ceremonial brass Dallah (2.4x tabletop size)
     const bigDallah = new THREE.Group();
     bigDallah.position.set(-0.08, 1.22, -0.04);
     bigDallah.scale.setScalar(2.35);
@@ -2297,7 +2088,6 @@ export async function createWorld(canvas, opts = {}) {
     bigDallah.add(new THREE.Mesh(new THREE.LatheGeometry(dpts, 20), M.gold));
     bigDallah.add(new THREE.Mesh(tube([V(0.055, 0.16, 0), V(0.11, 0.22, 0), V(0.16, 0.27, 0)], 0.018, 0.006, 6, 6), M.gold));
     bigDallah.add(new THREE.Mesh(tube([V(-0.055, 0.23, 0), V(-0.115, 0.18, 0), V(-0.105, 0.09, 0), V(-0.072, 0.06, 0)], 0.009, 0.009, 8, 6), M.gold));
-    // 4 Ceramic & gold Saudi coffee finjans arranged beside the Dallah
     [
       [0.24, 0.14], [0.16, 0.26], [0.3, -0.04], [0.22, -0.18],
     ].forEach(([fx, fz]) => {
@@ -2307,12 +2097,10 @@ export async function createWorld(canvas, opts = {}) {
     glow(0, 1.8, 0, 1.6, pg);
   }
 
-  // Painted Traditional Najdi Decorative Wooden Doors mounted on the inner front flanking walls
   [-9.5, 9.5].forEach(dx => {
     add(new THREE.PlaneGeometry(2.4, 4.4), najdiDoorMat, dx, 2.3, -0.42, IN, 0, Math.PI);
   });
 
-  // Grand Hanging Drum Chandeliers & Traditional Japanese Silk Lanterns inside the hall
   function pendantDrum(x, y, z, r, h) {
     const g = new THREE.Group();
     g.position.set(x, y, z);
@@ -2333,7 +2121,6 @@ export async function createWorld(canvas, opts = {}) {
     );
     add(cyl(r + 0.02, r + 0.02, 0.07, 36), M.gold, 0, h / 2, 0, g);
     add(cyl(r + 0.02, r + 0.02, 0.07, 36), M.gold, 0, -h / 2, 0, g);
-    // Vertical dark timber ribs around drum
     for (let k = 0; k < 12; k++) {
       const a = (k / 12) * Math.PI * 2;
       add(box(0.035, h, 0.04), M.woodDeep, Math.cos(a) * r, 0, Math.sin(a) * r, g, 0, -a);
@@ -2359,13 +2146,11 @@ export async function createWorld(canvas, opts = {}) {
   pendantDrum(9.5, 6.2, -17.2, 0.98, 0.82);
   pendantDrum(0, 6.2, -19.2, 1.15, 0.9);
 
-  // Hanging corner Japanese lanterns inside
   hangingLantern(-14.2, 5.2, -5.0, 0.85, IN);
   hangingLantern(14.2, 5.2, -5.0, 0.85, IN);
   hangingLantern(-14.2, 5.2, -14.0, 0.85, IN);
   hangingLantern(14.2, 5.2, -14.0, 0.85, IN);
 
-  // Warm Interior Lighting Pools
   warmLight(0, 5.6, -11.5, 58, 22, 0xffbd72, true);
   warmLight(-8.5, 5.2, -9.5, 36, 16, 0xffb86b, true);
   warmLight(8.5, 5.2, -9.5, 36, 16, 0xffb86b, true);
@@ -2374,7 +2159,6 @@ export async function createWorld(canvas, opts = {}) {
   warmLight(0, 5.2, -19.2, 40, 16, 0xffbd72, true);
   warmLight(0, 4.5, -3.5, 32, 14, 0xffbd72, true);
 
-  // Grand Indoor Sakura Trees in Emerald-Marble & Brass Planters
   const indoorPlanter = (x, z, s) => {
     add(cyl(0.85 * s, 0.65 * s, 0.95 * s, 24), M.marbleG, x, 0.475 * s, z, IN);
     add(new THREE.TorusGeometry(0.85 * s, 0.04, 8, 32), M.gold, x, 0.94 * s, z, IN, Math.PI / 2);
@@ -2387,7 +2171,6 @@ export async function createWorld(canvas, opts = {}) {
   indoorPlanter(-13.8, -11.5, 0.95);
   sakura(IN, -13.8, -11.5, 0.78, 10.1, 0.88);
 
-  // Curved Emerald-Velvet & Traditional Saudi Al-Sadu Royal Majlis Booth behind Rear Center Table!
   {
     const BG = new THREE.Group();
     BG.position.set(0, 0, -19.2);
@@ -2397,11 +2180,9 @@ export async function createWorld(canvas, opts = {}) {
     for (let i = 0; i < segs; i++) {
       const a = lerp(Math.PI * 0.68, Math.PI * 1.32, (i + 0.5) / segs);
       const segW = 0.58;
-      // Emerald velvet backrest + authentic Saudi Al-Sadu woven back accent strip
       add(box(segW, 1.18, 0.24), M.emeraldVelvet, Math.sin(a) * rOut, 0.72, Math.cos(a) * rOut, BG, 0, a);
       add(box(segW * 0.94, 0.44, 0.05), saduMat, Math.sin(a) * (rOut - 0.13), 0.76, Math.cos(a) * (rOut - 0.13), BG, 0, a);
       add(box(segW, 0.06, 0.26), M.gold, Math.sin(a) * rOut, 1.33, Math.cos(a) * rOut, BG, 0, a);
-      // Seat cushion segment
       add(box(segW * 0.95, 0.44, 0.68), M.emeraldVelvet2, Math.sin(a) * rIn, 0.24, Math.cos(a) * rIn, BG, 0, a);
     }
   }
@@ -2410,7 +2191,6 @@ export async function createWorld(canvas, opts = {}) {
   const TABLES = [];
   const tableHitMeshes = [];
 
-  // Miniature golden Saudi Dallah (coffee pot) for authentic Saudi-Japanese tabletop luxury (matching table.jpg!)
   function buildDallah(x, y, z, parent) {
     const g = new THREE.Group();
     g.position.set(x, y, z);
@@ -2428,13 +2208,11 @@ export async function createWorld(canvas, opts = {}) {
       [0, 0.38],
     ].map(([a, b]) => new THREE.Vector2(a, b));
     g.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 18), M.gold));
-    // Curved spout
     const spout = new THREE.Mesh(
       tube([V(0.055, 0.16, 0), V(0.11, 0.22, 0), V(0.16, 0.27, 0)], 0.018, 0.006, 6, 6),
       M.gold
     );
     g.add(spout);
-    // Curved handle
     const handle = new THREE.Mesh(
       tube([V(-0.055, 0.23, 0), V(-0.115, 0.18, 0), V(-0.105, 0.09, 0), V(-0.072, 0.06, 0)], 0.009, 0.009, 8, 6),
       M.gold
@@ -2449,7 +2227,6 @@ export async function createWorld(canvas, opts = {}) {
     g.rotation.y = ang;
     parent.add(g);
     add(cyl(0.3, 0.28, 0.1, 20), M.emeraldVelvet2, 0, 0.48, 0, g);
-    // Curved velvet backrest aligned cleanly on the outer side of the chair (+Z in chair local frame)
     add(
       cyl(0.32, 0.32, 0.52, 20, true, -1.1, 2.2),
       S({color: 0x0e3a2d, roughness: 0.92, side: THREE.DoubleSide}),
@@ -2458,7 +2235,6 @@ export async function createWorld(canvas, opts = {}) {
       0,
       g
     );
-    // Matching top gold trim rail following the exact backrest arc
     add(cyl(0.33, 0.33, 0.032, 20, true, -1.1, 2.2), M.gold, 0, 1.055, 0, g);
     [
       [-0.18, -0.18],
@@ -2481,7 +2257,6 @@ export async function createWorld(canvas, opts = {}) {
     if (withNapkin) {
       add(box(0.15, 0.024, 0.095), M.napkin, 0, 0.044, 0, pl, 0, 0.2);
       add(new THREE.TorusGeometry(0.032, 0.007, 6, 14), M.gold, 0, 0.048, 0, pl, 0, Math.PI / 2 + 0.2);
-      // Gold chopsticks on rest + crystal glass
       add(cyl(0.005, 0.004, 0.22, 6), M.gold, r + 0.06, 0.018, 0, pl, Math.PI / 2);
       add(cyl(0.005, 0.004, 0.22, 6), M.gold, r + 0.085, 0.018, 0, pl, Math.PI / 2);
       add(cyl(0.036, 0.028, 0.16, 12, true), M.glassCup, r + 0.06, 0.08, -0.13, pl);
@@ -2489,7 +2264,6 @@ export async function createWorld(canvas, opts = {}) {
     return pl;
   }
 
-  // Dish slot offsets on each round table (0: Main dish center-front, 1: Side dish left, 2: Drink right)
   const SLOT = [
     {x: 0.0, z: 0.46, r: 0.31, key: 'main'},
     {x: -0.62, z: -0.02, r: 0.23, key: 'side'},
@@ -2504,19 +2278,16 @@ export async function createWorld(canvas, opts = {}) {
     IN.add(g);
 
     const R = 1.24;
-    // Fluted dark-wood pedestal base + brass collar
     add(cyl(0.17, 0.24, 0.76, 18), M.woodDeep, 0, 0.38, 0, g);
     add(cyl(0.62, 0.68, 0.06, 28), M.woodDeep, 0, 0.03, 0, g);
     add(new THREE.TorusGeometry(0.64, 0.022, 8, 32), M.gold, 0, 0.06, 0, g, Math.PI / 2);
 
-    // Rich wooden apron + deep emerald-veined marble circular tabletop + gold bezel
     add(cyl(R + 0.04, R + 0.04, 0.055, 48), M.woodDark, 0, 0.75, 0, g);
     const topMesh = add(cyl(R, R, 0.048, 48), M.marbleG, 0, 0.785, 0, g);
     topMesh.receiveShadow = !mobile;
     add(new THREE.TorusGeometry(R + 0.02, 0.028, 8, 56), M.gold, 0, 0.802, 0, g, Math.PI / 2);
     shadowDisc(0, 0, 2.25, g);
 
-    // Invisible generous hit-cylinder for smooth 3D raycast hover & click selection
     const hit = add(
       cyl(R + 0.45, R + 0.45, 1.25, 16),
       new THREE.MeshBasicMaterial({visible: false}),
@@ -2528,13 +2299,11 @@ export async function createWorld(canvas, opts = {}) {
     hit.userData.tableIndex = index;
     tableHitMeshes.push(hit);
 
-    // Surrounding velvet dining chairs (keeping front-center view clean for the seated camera!)
     for (let i = 0; i < chairCount; i++) {
       const a = (i / chairCount) * Math.PI * 2 + Math.PI / 4;
       const cx = Math.sin(a) * 1.72;
       const cz = Math.cos(a) * 1.72;
       chair(cx, cz, a, g);
-      // Decorative place settings on rear chairs
       const px = Math.sin(a) * 0.76;
       const pz = Math.cos(a) * 0.76;
       if (pz < 0.15) {
@@ -2542,22 +2311,18 @@ export async function createWorld(canvas, opts = {}) {
       }
     }
 
-    // Centerpiece: Sakura ceramic vase + pierced-brass candle lantern + Saudi golden Dallah!
     add(cyl(0.068, 0.095, 0.27, 16), M.ceramic, -0.14, 0.94, -0.26, g);
     for (let i = 0; i < 5; i++) {
       const tw = add(cyl(0.006, 0.01, 0.48, 5), M.bark, -0.14 + Math.sin(i) * 0.04, 1.2, -0.26 + Math.cos(i) * 0.04, g);
       tw.rotation.set(Math.cos(i * 2) * 0.38, 0, Math.sin(i * 2) * 0.38);
-      add(new THREE.PlaneGeometry(0.24, 0.24), blossomMat, -0.14 + Math.sin(i * 2) * 0.16, 1.36 + Math.cos(i) * 0.06, -0.26 + Math.cos(i * 2) * 0.16, g, 0.2, i);
+      add(new THREE.PlaneGeometry(0.24, 0.24), blossomMat, -0.14 + Math.sin(i * 2) * 0.16, 1.36 + Math.cos(i * 2) * 0.06, -0.26 + Math.cos(i * 2) * 0.16, g, 0.2, i);
     }
-    // Pierced-brass warm candle lantern
     add(cyl(0.075, 0.075, 0.16, 10), M.paper, 0.08, 0.89, -0.18, g);
     add(cyl(0.082, 0.082, 0.02, 10), M.gold, 0.08, 0.97, -0.18, g);
     add(cyl(0.082, 0.082, 0.02, 10), M.gold, 0.08, 0.815, -0.18, g);
     glow(0.08, 0.92, -0.18, 0.65, g);
-    // Miniature Saudi brass dallah
     buildDallah(0.28, 0.81, -0.28, g);
 
-    // 3 Interactive empty ceramic dish plates ready for guest orders (Main / Side / Drink)
     slotPos[index] = [];
     SLOT.forEach((s, si) => {
       plateSetting(s.x, s.z, 0.808, s.r, g, false, 0);
@@ -2574,7 +2339,6 @@ export async function createWorld(canvas, opts = {}) {
       plateHitMeshes.push(phit);
     });
 
-    // Golden floor halo & subtle tabletop rim highlight for interactive table selection
     const ringMat = new THREE.MeshBasicMaterial({
       color: 0xffd58a,
       transparent: true,
@@ -2594,7 +2358,6 @@ export async function createWorld(canvas, opts = {}) {
     TABLES.push({g, x, z, ring, haloTop, hover: 0});
   }
 
-  // 6 spacious, individually selectable tables across the grand hall!
   const TABLE_COORDS = [
     [-7.4, -9.2, 4],
     [0.0, -11.5, 6],
@@ -2617,12 +2380,10 @@ export async function createWorld(canvas, opts = {}) {
     return dishTextures[url];
   };
 
-  // Sculpted glazed ceramic dish presentation showing the ACTUAL dish photograph seamlessly integrated in 3D + glass cloche dome!
   function buildPhotoDish(kind, imgUrl, slotRadius) {
     const g = new THREE.Group();
     const R = slotRadius;
 
-    // Sculpted raised ceramic platter rim
     const rimPts = [
       [0, 0],
       [R * 0.62, 0],
@@ -2635,7 +2396,6 @@ export async function createWorld(canvas, opts = {}) {
     g.add(new THREE.Mesh(new THREE.LatheGeometry(rimPts, 36), M.ceramic));
     add(new THREE.TorusGeometry(R * 0.99, 0.008, 6, 36), M.gold, 0, 0.05, 0, g, Math.PI / 2);
 
-    // Subtle dome-shaped circular food medallion mapped with the real dish photograph so it sits physically inside the ceramic plate!
     const dishPhotoMat = new THREE.MeshStandardMaterial({
       map: getDishTex(imgUrl),
       roughness: 0.32,
@@ -2646,7 +2406,6 @@ export async function createWorld(canvas, opts = {}) {
     const foodDisc = add(new THREE.CircleGeometry(R * 0.86, 36), dishPhotoMat, 0, 0.038, 0, g, -Math.PI / 2);
     foodDisc.receiveShadow = !mobile;
 
-    // For drinks slot, add a delicate translucent crystal glass ring rim resting beside the photo coaster for 3D depth!
     if (kind === 'drink') {
       const cup = new THREE.Group();
       cup.position.set(R * 0.56, 0.03, -R * 0.42);
@@ -2656,7 +2415,6 @@ export async function createWorld(canvas, opts = {}) {
       g.add(cup);
     }
 
-    // Animated translucent glass cloche dome with gold knob (lifts smoothly on dish detail inspect!)
     const dm = new THREE.Group();
     g.add(dm);
     const dmat = new THREE.MeshStandardMaterial({
@@ -2699,8 +2457,6 @@ export async function createWorld(canvas, opts = {}) {
   }
 
   /* ===================== 3D HANGING ALLERGEN LANTERNS ABOVE TABLE PLATES ===================== */
-  // Matches the user's "فانوس الحساسية" concept: 3 glowing Japanese oval paper lanterns floating above the
-  // seated table's 3 plates that smoothly dim/extinguish with real light falloff when an avoided allergen is selected!
   const plateLanternsGrp = new THREE.Group();
   plateLanternsGrp.visible = false;
   IN.add(plateLanternsGrp);
@@ -2709,12 +2465,9 @@ export async function createWorld(canvas, opts = {}) {
     const g = new THREE.Group();
     g.position.set(s.x, 1.82, s.z);
     plateLanternsGrp.add(g);
-    // Thin golden cord rising upward
     add(cyl(0.005, 0.005, 1.1, 6), M.gold, 0, 0.68, 0, g);
-    // Dark wooden top & bottom caps
     add(cyl(0.062, 0.062, 0.032, 16), M.woodDeep, 0, 0.135, 0, g);
     add(cyl(0.062, 0.062, 0.032, 16), M.woodDeep, 0, -0.135, 0, g);
-    // Oval ribbed Japanese paper lantern body
     const pMat = S({
       color: 0xffdf9e,
       emissive: 0xffb347,
@@ -2724,14 +2477,11 @@ export async function createWorld(canvas, opts = {}) {
     const body = new THREE.Mesh(new THREE.SphereGeometry(0.115, 20, 14), pMat);
     body.scale.set(0.88, 1.15, 0.88);
     g.add(body);
-    // Horizontal delicate dark ribs
     [-0.055, 0, 0.055].forEach(ry => {
       const rr = Math.sqrt(Math.max(0.001, 1 - (ry / 0.13) ** 2)) * 0.102;
       add(new THREE.TorusGeometry(rr, 0.004, 6, 20), M.woodDeep, 0, ry, 0, g, Math.PI / 2);
     });
-    // Burgundy tassels hanging below
     [-0.02, 0, 0.02].forEach(ox => add(cyl(0.004, 0.003, 0.08, 4), M.burg, ox, -0.19, 0, g));
-    // Soft additive warm glow sprite
     const hMat = haloMat.clone();
     const sp = new THREE.Sprite(hMat);
     sp.scale.set(0.68, 0.68, 0.68);
@@ -2739,7 +2489,7 @@ export async function createWorld(canvas, opts = {}) {
     return {g, pMat, hMat, sp, state: 'on', val: 1, target: 1, phase: si * 1.9};
   });
 
-  /* ===================== ABUNDANT FLOATING PINK SAKURA PETALS OUTSIDE & INSIDE ===================== */
+  /* ===================== FLOATING PINK SAKURA PETALS ===================== */
   const petalTex = ctex(64, 64, g => {
     const gr = g.createRadialGradient(32, 42, 2, 32, 32, 32);
     gr.addColorStop(0, '#fff0f6');
@@ -2772,7 +2522,6 @@ export async function createWorld(canvas, opts = {}) {
 
   const PT = Array.from({length: NP}, () => ({}));
   const spawnPetal = (p, first, idx) => {
-    // Gentle, sparse drifting cherry blossoms around trees and bridge
     if (idx % 3 !== 0) {
       p.x = (Math.random() - 0.5) * 64;
       p.z = -12 + Math.random() * 58;
@@ -2799,7 +2548,6 @@ export async function createWorld(canvas, opts = {}) {
   const portrait = () => innerWidth / innerHeight < 0.82;
 
   const VIEWS = {
-    // MUCH WIDER & HIGHER elevated aerial shot showing the ENTIRE compound, lake, red bridge, terraces, pagoda, Diriyah fortress & full crystal-clear Riyadh towers (including Kingdom Centre skybridge & Al Faisaliah spire)!
     hero: () => {
       const asp = innerWidth / innerHeight;
       const fov = asp < 0.85 ? 62 : asp < 1.2 ? 55 : 52;
@@ -2812,7 +2560,6 @@ export async function createWorld(canvas, opts = {}) {
         offX: 0,
       };
     },
-    // Phase 1: Descending smoothly toward the curved bridge while keeping the whole architecture & towers framed
     approach: () => ({
       pos: V(0, 6.2, 26.5),
       look: V(0, 3.6, -2.5),
@@ -2820,7 +2567,6 @@ export async function createWorld(canvas, opts = {}) {
       off: 0,
       offX: 0,
     }),
-    // Phase 2: Arriving directly in front of the Japanese sliding entrance doors & Sakura Al Arab noren banner — welcome prompt appears here!
     door: () => ({
       pos: V(0, 2.45, 7.8),
       look: V(0, 2.8, -1.5),
@@ -2828,7 +2574,6 @@ export async function createWorld(canvas, opts = {}) {
       off: 0,
       offX: 0,
     }),
-    // Phase 3b: Gliding smoothly through the newly opened sliding doors straight toward the Saudi Diriyah painting & artifacts
     threshold: () => ({
       pos: V(0, 2.35, -0.4),
       look: V(0, 2.4, -14.5),
@@ -2836,7 +2581,6 @@ export async function createWorld(canvas, opts = {}) {
       off: 0,
       offX: 0,
     }),
-    // Phase 4: Wide panoramic interior view revealing the grand hall, Saudi heritage mural, artifacts & all 6 selectable round tables
     hall: () => ({
       pos: V(0, 3.85, -1.8),
       look: V(0, 1.8, -15.2),
@@ -2844,7 +2588,6 @@ export async function createWorld(canvas, opts = {}) {
       off: 0,
       offX: 0,
     }),
-    // Seated dining perspective — centered cleanly until user clicks a plate to slide open the side menu!
     table: i => {
       const T = TABLES[i] || TABLES[0];
       const p = portrait();
@@ -2864,7 +2607,6 @@ export async function createWorld(canvas, opts = {}) {
   let view = 'hero';
   let tw = null;
   let hallRevealT = 0;
-  let heroGlideT = 0;
 
   const initV = VIEWS.hero();
   Object.assign(cam, {
@@ -2935,7 +2677,6 @@ export async function createWorld(canvas, opts = {}) {
     yawT = 0,
     pitch = 0,
     pitchT = 0;
-  // User-controlled exterior orbit state around the restaurant building
   const extTarget = V(2.0, 8.5, -10.0);
   let extAz = -0.06,
     extAzT = -0.06;
@@ -2979,7 +2720,6 @@ export async function createWorld(canvas, opts = {}) {
     return -1;
   }
 
-  // Smooth mouse wheel zoom on exterior view
   canvas.addEventListener(
     'wheel',
     e => {
@@ -2991,7 +2731,6 @@ export async function createWorld(canvas, opts = {}) {
     {passive: false}
   );
 
-  // Two-finger pinch zoom on mobile exterior view
   let pinchDist0 = 0,
     pinchExt0 = 74;
   canvas.addEventListener(
@@ -3125,19 +2864,15 @@ export async function createWorld(canvas, opts = {}) {
       return hoveredTable;
     },
     tables: TABLES,
-    // Triggered ONLY when user clicks the entrance door: smoothly glide from current exterior camera angle to the door!
     async approachDoor() {
-      // Sync cam.pos to current live user-orbited camera position so there's ZERO jump!
       cam.pos.copy(camera.position);
       cam.look.copy(extTarget);
       await fly('approach', 1.9);
       await fly('door', 1.6);
     },
-    // Allow returning from the door back to free exterior exploration
     async backToExterior() {
       await fly('hero', 1.6);
     },
-    // Step 2 (When user clicks "ادخل" at the door): Physically slide open the doors & glide inside to panoramic hall!
     async openAndEnter() {
       const doorPromise = setDoors(true, 1.35);
       await new Promise(r => setTimeout(r, 480));
@@ -3216,7 +2951,6 @@ export async function createWorld(canvas, opts = {}) {
       plateLanternsGrp.visible = true;
       return fly('table', 2.0, i);
     },
-    // Real-time 3D allergen lantern dimming above the 3 table plates ('on' | 'warn' | 'off')
     setLanternStates(states = ['on', 'on', 'on']) {
       plateLanterns.forEach((L, i) => {
         const st = states[i] || 'on';
@@ -3242,16 +2976,13 @@ export async function createWorld(canvas, opts = {}) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       t += dt;
-      waterUniforms.uTime.value = t;
 
       if (tw) tw.step();
 
-      // Animate physical sliding doors into their wall pockets
       const slideDist = doorOpen * (DW * 0.49);
       doorL.position.x = -DW / 4 - slideDist;
       doorR.position.x = DW / 4 + slideDist;
 
-      // Smooth exterior <-> interior lighting & fog transition based on camera Z
       const insideMix = clamp((-camera.position.z + 1.2) / 6.5, 0, 1);
       scene.fog.color.lerpColors(extFogColor, intFogColor, insideMix);
       scene.fog.density = lerp(0.00145, 0.0085, insideMix);
@@ -3259,7 +2990,6 @@ export async function createWorld(canvas, opts = {}) {
       moonKey.intensity = lerp(0.75, 0.2, insideMix);
       hemi.intensity = lerp(0.84, 0.64, insideMix);
 
-      // Gentle camera life: slow forward establishing glide on hero, panoramic sweep on hall
       yaw += (yawT - yaw) * 0.08;
       pitch += (pitchT - pitch) * 0.08;
 
@@ -3267,7 +2997,6 @@ export async function createWorld(canvas, opts = {}) {
       const lk = cam.look.clone();
 
       if (view === 'hero' && !tw) {
-        // Free user-controlled smooth exterior orbit + zoom around the building!
         extAz += (extAzT - extAz) * 0.09;
         extEl += (extElT - extEl) * 0.09;
         extDist += (extDistT - extDist) * 0.09;
@@ -3280,7 +3009,6 @@ export async function createWorld(canvas, opts = {}) {
         lk.copy(extTarget);
       } else if (view === 'hall' && !tw) {
         hallRevealT = Math.min(1, hallRevealT + dt * 0.24);
-        // Gentle initial panoramic reveal sweep (eases to subtle idle breathing)
         const introSweep = Math.sin(hallRevealT * Math.PI) * 0.22;
         const idleSway = Math.sin(t * 0.28) * 0.045;
         const totalYaw = yaw + introSweep + idleSway;
@@ -3310,7 +3038,6 @@ export async function createWorld(canvas, opts = {}) {
         camera.clearViewOffset();
       }
 
-      // Interactive table golden highlight & hover glow
       const pulse = 0.55 + 0.2 * Math.sin(t * 2.6);
       TABLES.forEach((T, i) => {
         const isHover = hoveredTable === i;
@@ -3322,7 +3049,6 @@ export async function createWorld(canvas, opts = {}) {
         T.ring.scale.lerp(V(sc, sc, 1), Math.min(1, dt * 8));
       });
 
-      // Smooth 3D Allergen Lantern glow/dimming & gentle sway above the seated table's 3 plates
       if (plateLanternsGrp.visible) {
         plateLanterns.forEach(L => {
           L.val += (L.target - L.val) * Math.min(1, dt * 6);
@@ -3334,7 +3060,6 @@ export async function createWorld(canvas, opts = {}) {
         });
       }
 
-      // Dish appear animation & glass cloche lift
       Object.values(discs).forEach(d => {
         if (!d.visible) return;
         const u = d.userData;
@@ -3347,7 +3072,6 @@ export async function createWorld(canvas, opts = {}) {
         u.dmat.opacity = Math.max(0, 0.24 * Math.min(1, e * 1.4) * (1 - u.lift));
       });
 
-      // Gentle animated oud incense wisps rising above the Saudi Mabkharas
       incenseWisps.forEach(w => {
         const cyc = (t * 0.42 + w.phase) % 1;
         w.sp.position.y = 0.92 + cyc * 1.15;
@@ -3357,14 +3081,13 @@ export async function createWorld(canvas, opts = {}) {
         w.sp.scale.set(sc, sc, 1);
       });
 
-      // Drifting Sakura petals (abundant exterior cherry blossoms + soft interior drift)
       PT.forEach((p, i) => {
         p.y -= p.vy * dt;
         p.ph += dt * 1.75;
         p.x += Math.sin(p.ph) * 0.65 * dt + p.vx * dt;
         p.z += Math.cos(p.ph * 0.8) * 0.42 * dt;
         p.r += dt * 1.35;
-        if (p.y < WATER_Y + 0.15) spawnPetal(p, false, i);
+        if (p.y < GROUND_Y + 0.15) spawnPetal(p, false, i);
         pe.set(p.r, p.r * 0.75, p.ph);
         pq.setFromEuler(pe);
         pm.compose(V(p.x, p.y, p.z), pq, V(p.sc, p.sc, p.sc));
@@ -3376,14 +3099,12 @@ export async function createWorld(canvas, opts = {}) {
     },
   };
 
-  // Paint the exterior building synchronously on frame 0 so no blank/blue screen ever appears
   api.frame();
   return api;
 }
 
 /* =====================================================================================
-   REAL-TIME 3D VERTICAL EXPLODED DISH DECONSTRUCTION STAGE (matches Reference Image 1)
-   Interactive Three.js WebGL stage rendered inside the emerald & gold-framed menu card!
+   REAL-TIME 3D VERTICAL EXPLODED DISH DECONSTRUCTION STAGE
    ===================================================================================== */
 export function createDish3D(canvas, dish) {
   const renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true, powerPreference: 'high-performance'});
@@ -3397,7 +3118,6 @@ export function createDish3D(canvas, dish) {
   camera.position.set(0, 1.85, 5.4);
   camera.lookAt(0, 0.95, 0);
 
-  // Studio 3-point culinary lighting
   scene.add(new THREE.HemisphereLight(0xfff4e0, 0x0b3026, 0.95));
   const keyL = new THREE.DirectionalLight(0xffdfb8, 2.2);
   keyL.position.set(3.2, 5.5, 4.0);
@@ -3420,14 +3140,12 @@ export function createDish3D(canvas, dish) {
   const isDrink = dish.course === 'drink';
   const isBowl = ['kabsa-ramen', 'miso-foul', 'balaleet-soba', 'cucumber-miso', 'tamarind-soba'].includes(id);
 
-  // ---- BASE VESSEL (Dark glazed stoneware bowl / plate / crystal glass) ----
   const baseGrp = new THREE.Group();
   root.add(baseGrp);
   const darkCer = S({color: 0x1a1715, roughness: 0.28, metalness: 0.14});
   const goldMat = S({color: 0xd8b26a, roughness: 0.25, metalness: 0.88});
 
   if (isDrink) {
-    // Tall crystal cocktail/tea glass base with saucer & liquid
     const saucer = new THREE.Mesh(
       new THREE.LatheGeometry([[0,0],[0.75,0],[0.96,0.08],[0.9,0.1],[0.7,0.04],[0,0.04]].map(([a,b])=>new THREE.Vector2(a,b)), 36),
       darkCer
@@ -3446,7 +3164,6 @@ export function createDish3D(canvas, dish) {
     rim.position.y = 1.21;
     baseGrp.add(rim);
   } else if (isBowl) {
-    // Authentic dark glazed Japanese ceramic bowl (exact silhouette of Reference Image 1!)
     const pts = [[0,0],[0.48,0],[0.54,0.14],[0.88,0.34],[1.14,0.64],[1.22,0.82],[1.16,0.84],[1.06,0.62],[0.78,0.34],[0.44,0.16],[0,0.16]].map(([a,b])=>new THREE.Vector2(a,b));
     baseGrp.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 44), darkCer));
     const surface = new THREE.Mesh(new THREE.CircleGeometry(1.1, 36), S({map: dishTex, roughness: 0.35}));
@@ -3454,7 +3171,6 @@ export function createDish3D(canvas, dish) {
     surface.position.y = 0.72;
     baseGrp.add(surface);
   } else {
-    // Sleek dark artisan stoneware dinner plate with gold rim
     const pts = [[0,0],[0.78,0],[1.18,0.08],[1.28,0.17],[1.22,0.19],[1.1,0.1],[0.72,0.05],[0,0.05]].map(([a,b])=>new THREE.Vector2(a,b));
     baseGrp.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 44), darkCer));
     const rim = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.015, 8, 44), goldMat);
@@ -3467,16 +3183,13 @@ export function createDish3D(canvas, dish) {
     baseGrp.add(surface);
   }
 
-  // ---- SCULPTED 3D INGREDIENT LAYER BUILDERS ----
   function makeLayerMesh(textAr, idx) {
     const t = (textAr || '').toLowerCase();
     const g = new THREE.Group();
 
-    // 1. Broth / sauce / honey / caramel / oil splash crown!
     if (/مرق|صلصة|صوص|عسل|كراميل|زيت|دبس|طحينة|تتبيلة|فوار|ماء|حليب|عصير|شاي|سموذي|ماتشا|كركديه|قهوة/.test(t)) {
       const col = /كركديه|دقوس|طماطم/.test(t) ? 0xc42828 : /ماتشا|زيت|نعناع/.test(t) ? 0x6ea034 : /حليب|زبادي/.test(t) ? 0xf6eedf : /ورد|ساكورا/.test(t) ? 0xf29ab6 : /عسل|كراميل|مرق|سمن|دبس|تيرياكي/.test(t) ? 0xd98422 : 0xe8a428;
       const mat = S({color: col, emissive: col, emissiveIntensity: 0.18, roughness: 0.14, metalness: 0.12, transparent: true, opacity: 0.86, side: THREE.DoubleSide});
-      // Dramatic wavy liquid splash arc (like Reference Image 1's golden broth splash!)
       const splashPts = [[0.25, 0], [0.68, 0.06], [0.98, 0.24], [1.12, 0.48], [1.02, 0.34], [0.76, 0.14], [0.3, 0.05]].map(([a,b])=>new THREE.Vector2(a,b));
       const splashGeo = new THREE.LatheGeometry(splashPts, 36);
       const posAttr = splashGeo.attributes.position;
@@ -3487,7 +3200,6 @@ export function createDish3D(canvas, dish) {
       }
       splashGeo.computeVertexNormals();
       g.add(new THREE.Mesh(splashGeo, mat));
-      // Floating glossy splash droplets
       for (let k = 0; k < 10; k++) {
         const a = (k / 10) * Math.PI * 2;
         const drop = new THREE.Mesh(new THREE.SphereGeometry(0.032 + (k % 3) * 0.012, 8, 8), mat);
@@ -3497,7 +3209,6 @@ export function createDish3D(canvas, dish) {
       return g;
     }
 
-    // 2. Wavy Noodles / Vermicelli / Rice Mound
     if (/نودلز|رامن|سوبا|شعيرية|بلاليط|أرز|جريش|سليق/.test(t)) {
       const isRice = /أرز|جريش|سليق/.test(t);
       if (isRice) {
@@ -3523,7 +3234,6 @@ export function createDish3D(canvas, dish) {
       return g;
     }
 
-    // 3. Sliced Seared Beef / Chicken / Salmon Fillet
     if (/لحم|حاشي|دجاج|كاتسو|سلمون/.test(t)) {
       const isSalmon = /سلمون/.test(t);
       const isChick = /دجاج|كاتسو/.test(t);
@@ -3542,7 +3252,6 @@ export function createDish3D(canvas, dish) {
       return g;
     }
 
-    // 4. Eggs (Halved soft-boiled ramen egg / Tamagoyaki / Fried egg)
     if (/بيض|تاماغوياكي/.test(t)) {
       const whiteM = S({color: 0xfaf4e6, roughness: 0.22});
       const yolkM = S({color: 0xf48c14, emissive: 0xc45808, emissiveIntensity: 0.22, roughness: 0.18});
@@ -3561,7 +3270,6 @@ export function createDish3D(canvas, dish) {
       return g;
     }
 
-    // 5. Ice Cubes
     if (/ثلج/.test(t)) {
       const iceM = S({color: 0xe6f8ff, transparent: true, opacity: 0.55, roughness: 0.06, metalness: 0.15});
       [[-0.36, 0, 0.12], [0.32, 0.1, -0.14], [0, 0.2, 0.22]].forEach(([x, y, z], i) => {
@@ -3573,7 +3281,6 @@ export function createDish3D(canvas, dish) {
       return g;
     }
 
-    // 6. Dumplings / Gyoza / Sambosa / Takoyaki / Mochi / Onigiri / Pancakes / Dates / Cheese / Bread
     if (/جيوزا|سمبوسة|تاكوياكي|موتشي|أونيجيري|سوشي|بان كيك|تميس|ساندو|تمر|جبن|لبنة|فول|كرات|لفائف|تمبورا|قرع|باذنجان/.test(t)) {
       const col = /تمر/.test(t) ? 0x5c2b12 : /جبن|لبنة|موتشي/.test(t) ? 0xf8f3e8 : /قرع/.test(t) ? 0xe58d24 : /باذنجان/.test(t) ? 0x5a2858 : /فول/.test(t) ? 0x9c7448 : 0xdca04c;
       const mat = S({color: col, roughness: 0.55});
@@ -3591,7 +3298,6 @@ export function createDish3D(canvas, dish) {
       return g;
     }
 
-    // 7. Aromatic Spices, Black Lime (Loomi), Cinnamon Sticks, Cardamom, Citrus, Mint, Herbs, Sakura Petals!
     const cinMat = S({color: 0x6b3218, roughness: 0.82});
     const loomiMat = S({color: 0x2b2019, roughness: 0.88});
     const cardMat = S({color: 0x8ea856, roughness: 0.65});
@@ -3618,7 +3324,6 @@ export function createDish3D(canvas, dish) {
     return g;
   }
 
-  // Order layers naturally from bottom to top: splash -> noodles/rice -> proteins -> eggs/dumplings -> top spice crown (matches Reference Image 1!)
   const layerPriority = txt => {
     const s = (txt || '').toLowerCase();
     if (/مرق|صلصة|صوص|عسل|كراميل|زيت|دبس|طحينة|تتبيلة|فوار|ماء|حليب|عصير|شاي|سموذي|ماتشا|كركديه|قهوة/.test(s)) return 0;
@@ -3628,7 +3333,6 @@ export function createDish3D(canvas, dish) {
     return 4;
   };
   const orderedIngs = [...(dish.ingAr || [])].sort((a, b) => layerPriority(a) - layerPriority(b));
-  // Always add an aromatic Saudi-Japanese spice/garnish crown layer at the very top if not already present
   if (!orderedIngs.some(x => layerPriority(x) === 4)) orderedIngs.push('بهارات لومي وهيل وقرفة وزعفران');
   const layers = orderedIngs.map((txt, i) => {
     const mesh = makeLayerMesh(txt, i);
@@ -3639,7 +3343,6 @@ export function createDish3D(canvas, dish) {
     return {mesh, baseY, targetY, phase: i * 1.15};
   });
 
-  // Subtle floating 3D pink Sakura petals around the exploded dish
   const petMat = S({color: 0xf8b6cc, emissive: 0xc24874, emissiveIntensity: 0.35, side: THREE.DoubleSide, roughness: 0.6});
   const floatPets = Array.from({length: 7}, (_, i) => {
     const p = new THREE.Mesh(new THREE.CircleGeometry(0.095, 8), petMat);
@@ -3715,4 +3418,3 @@ export function createDish3D(canvas, dish) {
     },
   };
 }
-
