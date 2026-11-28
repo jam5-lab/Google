@@ -6,7 +6,8 @@
    - Left fused Japanese pagoda tower + urban terraces + Riyadh skyline (Kingdom Centre & Al Faisaliah)
    - Physical animated Japanese sliding entrance doors
    - Grand wide interior hall with timber trusses, emerald walls, Najdi accents, panoramic sakura windows,
-     indoor sakura tree, 6 interactive raycast-selectable luxury round tables, and photo-textured 3D plates. */
+     indoor sakura tree, 6 interactive raycast-selectable luxury round tables, photo-textured 3D plates,
+     and full vertical 3D exploded ingredient stage for every dish, appetizer, dessert, and drink. */
 
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -3085,7 +3086,7 @@ export async function createWorld(canvas, opts = {}) {
 }
 
 /* =====================================================================================
-   REAL-TIME 3D VERTICAL EXPLODED DISH DECONSTRUCTION STAGE (FIXED & SELF-RESIZING)
+   REAL-TIME 3D VERTICAL EXPLODED DISH & DRINK DECONSTRUCTION STAGE (FOR ALL MENU ITEMS)
    ===================================================================================== */
 export function createDish3D(canvas, dish) {
   if (!canvas || !dish) return null;
@@ -3098,23 +3099,23 @@ export function createDish3D(canvas, dish) {
   });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.22;
+  renderer.toneMappingExposure = 1.24;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 40);
-  camera.position.set(0, 2.15, 6.2);
-  camera.lookAt(0, 1.15, 0);
+  camera.position.set(0, 2.45, 7.0);
+  camera.lookAt(0, 1.45, 0);
 
-  scene.add(new THREE.HemisphereLight(0xfff4e0, 0x0b3026, 1.05));
-  const keyL = new THREE.DirectionalLight(0xffdfb8, 2.3);
-  keyL.position.set(3.2, 5.5, 4.0);
+  scene.add(new THREE.HemisphereLight(0xfff4e0, 0x0b3026, 1.15));
+  const keyL = new THREE.DirectionalLight(0xffdfb8, 2.4);
+  keyL.position.set(3.2, 5.8, 4.0);
   scene.add(keyL);
-  const rimL = new THREE.DirectionalLight(0xf6b8cc, 1.35);
-  rimL.position.set(-3.8, 3.0, -2.5);
+  const rimL = new THREE.DirectionalLight(0xf6b8cc, 1.4);
+  rimL.position.set(-3.8, 3.2, -2.5);
   scene.add(rimL);
-  const warmUp = new THREE.PointLight(0xffaa48, 2.5, 12, 1.5);
-  warmUp.position.set(0, 1.1, 2.6);
+  const warmUp = new THREE.PointLight(0xffaa48, 2.6, 12, 1.5);
+  warmUp.position.set(0, 1.2, 2.8);
   scene.add(warmUp);
 
   const S = o => new THREE.MeshStandardMaterial(o);
@@ -3125,10 +3126,17 @@ export function createDish3D(canvas, dish) {
   const dishTex = imgSrc ? new THREE.TextureLoader().load(imgSrc) : null;
   if (dishTex) dishTex.colorSpace = THREE.SRGBColorSpace;
 
-  const id = dish.id || '';
-  const isDrink = dish.course === 'drink';
-  const isBowl = ['kabsa-ramen', 'miso-foul', 'balaleet-soba', 'cucumber-miso', 'tamarind-soba'].includes(id);
+  const id = (dish.id || '').toLowerCase();
+  const fullName = ((dish.nameAr || '') + ' ' + (dish.name || '') + ' ' + id).toLowerCase();
+  const isDrink =
+    dish.course === 'drink' ||
+    /سموذي|عصير|ماتشا|مشروب|شاي|قهوة|كركديه|موهيتو|لاتيه|اسبريسو|يوزو|هوجيتشا|سينشا|smoothie|drink|tea|coffee|matcha|juice/.test(fullName);
+  const isBowl =
+    !isDrink &&
+    (/رامن|سوبا|شوربة|فول|جريش|سليق|مرقوق|قرصان|كاري|ramen|soba|soup|bowl/.test(fullName) ||
+      ['kabsa-ramen', 'miso-foul', 'balaleet-soba', 'cucumber-miso', 'tamarind-soba'].includes(id));
 
+  /* ---------- 1. القاعدة السفلية (كأس للتقديم أو وعاء عميق أو طبق مسطح بحافة ذهبية) ---------- */
   const baseGrp = new THREE.Group();
   root.add(baseGrp);
   const darkCer = S({color: 0x1a1715, roughness: 0.28, metalness: 0.14});
@@ -3136,241 +3144,473 @@ export function createDish3D(canvas, dish) {
 
   if (isDrink) {
     const saucer = new THREE.Mesh(
-      new THREE.LatheGeometry([[0,0],[0.75,0],[0.96,0.08],[0.9,0.1],[0.7,0.04],[0,0.04]].map(([a,b])=>new THREE.Vector2(a,b)), 36),
+      new THREE.LatheGeometry(
+        [[0, 0], [0.78, 0], [0.98, 0.08], [0.92, 0.1], [0.72, 0.04], [0, 0.04]].map(
+          ([a, b]) => new THREE.Vector2(a, b)
+        ),
+        36
+      ),
       darkCer
     );
     baseGrp.add(saucer);
-    const glassM = S({color: 0xffffff, transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.15, side: THREE.DoubleSide, depthWrite: false});
-    const glassWall = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.48, 1.15, 32, 1, true), glassM);
-    glassWall.position.y = 0.64;
+    const glassM = S({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.26,
+      roughness: 0.05,
+      metalness: 0.15,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const glassWall = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.5, 1.18, 32, 1, true), glassM);
+    glassWall.position.y = 0.65;
     baseGrp.add(glassWall);
-    const liqCol = id === 'matcha' ? 0x6b9838 : id === 'rose' ? 0xf09bb6 : id === 'hibiscus-sencha' ? 0xb81d3a : id === 'date-hojicha' ? 0x8c5630 : id === 'orange-yuzu' ? 0xf59b14 : id === 'mango-soy' ? 0xf5b828 : 0xd8941c;
-    const liq = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.44, 0.78, 32), S({color: liqCol, roughness: 0.15, transparent: true, opacity: 0.88}));
-    liq.position.y = 0.48;
+
+    const liqCol = /ماتشا|matcha/.test(fullName)
+      ? 0x6b9838
+      : /ورد|ساكورا|rose|sakura/.test(fullName)
+      ? 0xf09bb6
+      : /كركديه|hibiscus|رمان|فراولة/.test(fullName)
+      ? 0xb81d3a
+      : /مانجو|mango|برتقال|يوزو|yuzu/.test(fullName)
+      ? 0xf5a623
+      : /قهوة|هوجيتشا|تمر|شوكولاتة|coffee|hojicha|date/.test(fullName)
+      ? 0x7a4826
+      : 0xd8941c;
+
+    const liq = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.58, 0.45, 0.82, 32),
+      S({color: liqCol, roughness: 0.16, transparent: true, opacity: 0.9})
+    );
+    liq.position.y = 0.5;
     baseGrp.add(liq);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.016, 8, 36), goldMat);
+
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.64, 0.016, 8, 36), goldMat);
     rim.rotation.x = Math.PI / 2;
-    rim.position.y = 1.21;
+    rim.position.y = 1.24;
     baseGrp.add(rim);
   } else if (isBowl) {
-    const pts = [[0,0],[0.48,0],[0.54,0.14],[0.88,0.34],[1.14,0.64],[1.22,0.82],[1.16,0.84],[1.06,0.62],[0.78,0.34],[0.44,0.16],[0,0.16]].map(([a,b])=>new THREE.Vector2(a,b));
+    const pts = [
+      [0, 0], [0.48, 0], [0.54, 0.14], [0.88, 0.34], [1.14, 0.64], [1.22, 0.82],
+      [1.16, 0.84], [1.06, 0.62], [0.78, 0.34], [0.44, 0.16], [0, 0.16],
+    ].map(([a, b]) => new THREE.Vector2(a, b));
     baseGrp.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 44), darkCer));
-    const surface = new THREE.Mesh(new THREE.CircleGeometry(1.1, 36), S(dishTex ? {map: dishTex, roughness: 0.35} : {color: 0x3b2a1e, roughness: 0.4}));
+    const goldRim = new THREE.Mesh(new THREE.TorusGeometry(1.19, 0.015, 8, 44), goldMat);
+    goldRim.rotation.x = Math.PI / 2;
+    goldRim.position.y = 0.83;
+    baseGrp.add(goldRim);
+    const surface = new THREE.Mesh(
+      new THREE.CircleGeometry(1.1, 36),
+      S(dishTex ? {map: dishTex, roughness: 0.35} : {color: 0x3b2a1e, roughness: 0.4})
+    );
     surface.rotation.x = -Math.PI / 2;
     surface.position.y = 0.72;
     baseGrp.add(surface);
   } else {
-    const pts = [[0,0],[0.78,0],[1.18,0.08],[1.28,0.17],[1.22,0.19],[1.1,0.1],[0.72,0.05],[0,0.05]].map(([a,b])=>new THREE.Vector2(a,b));
+    const pts = [
+      [0, 0], [0.78, 0], [1.18, 0.08], [1.28, 0.17], [1.22, 0.19], [1.1, 0.1], [0.72, 0.05], [0, 0.05],
+    ].map(([a, b]) => new THREE.Vector2(a, b));
     baseGrp.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 44), darkCer));
     const rim = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.015, 8, 44), goldMat);
     rim.rotation.x = Math.PI / 2;
     rim.position.y = 0.175;
     baseGrp.add(rim);
-    const surface = new THREE.Mesh(new THREE.CircleGeometry(1.06, 36), S(dishTex ? {map: dishTex, roughness: 0.32} : {color: 0x3b2a1e, roughness: 0.4}));
+    const surface = new THREE.Mesh(
+      new THREE.CircleGeometry(1.06, 36),
+      S(dishTex ? {map: dishTex, roughness: 0.32} : {color: 0x3b2a1e, roughness: 0.4})
+    );
     surface.rotation.x = -Math.PI / 2;
     surface.position.y = 0.065;
     baseGrp.add(surface);
   }
 
-  function makeLayerMesh(textAr) {
-    const t = (textAr || '').toLowerCase();
+  /* ---------- 2. مُولِّد الطبقات ثلاثية الأبعاد لجميع مكونات الأطباق والمشروبات ---------- */
+  function makeLayerMesh(textRaw) {
+    const t = (textRaw || '').toLowerCase();
     const g = new THREE.Group();
 
     const guideRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.95, 0.008, 6, 40),
-      S({color: 0xd8b26a, transparent: true, opacity: 0.42, roughness: 0.3})
+      new THREE.TorusGeometry(0.84, 0.006, 6, 36),
+      S({color: 0xd8b26a, transparent: true, opacity: 0.25, roughness: 0.3})
     );
     guideRing.rotation.x = Math.PI / 2;
     g.add(guideRing);
 
-    if (/مرق|صلصة|صوص|عسل|كراميل|زيت|دبس|طحينة|تتبيلة|فوار|ماء|حليب|عصير|شاي|سموذي|ماتشا|كركديه|قهوة/.test(t)) {
-      const col = /كركديه|دقوس|طماطم/.test(t) ? 0xc42828 : /ماتشا|زيت|نعناع/.test(t) ? 0x6ea034 : /حليب|زبادي/.test(t) ? 0xf6eedf : /ورد|ساكورا/.test(t) ? 0xf29ab6 : /عسل|كراميل|مرق|سمن|دبس|تيرياكي/.test(t) ? 0xd98422 : 0xe8a428;
-      const mat = S({color: col, emissive: col, emissiveIntensity: 0.22, roughness: 0.14, metalness: 0.12, transparent: true, opacity: 0.88, side: THREE.DoubleSide});
-      const splashPts = [[0.25, 0], [0.68, 0.06], [0.98, 0.24], [1.12, 0.48], [1.02, 0.34], [0.76, 0.14], [0.3, 0.05]].map(([a,b])=>new THREE.Vector2(a,b));
-      const splashGeo = new THREE.LatheGeometry(splashPts, 36);
-      const posAttr = splashGeo.attributes.position;
-      for (let i = 0; i < posAttr.count; i++) {
-        const vx = posAttr.getX(i), vy = posAttr.getY(i), vz = posAttr.getZ(i);
-        const ang = Math.atan2(vz, vx);
-        posAttr.setY(i, vy + Math.sin(ang * 5) * 0.12 * Math.hypot(vx, vz));
-      }
-      splashGeo.computeVertexNormals();
-      g.add(new THREE.Mesh(splashGeo, mat));
-      for (let k = 0; k < 10; k++) {
-        const a = (k / 10) * Math.PI * 2;
-        const drop = new THREE.Mesh(new THREE.SphereGeometry(0.036 + (k % 3) * 0.012, 8, 8), mat);
-        drop.position.set(Math.cos(a) * (1.05 + (k % 2) * 0.18), 0.32 + (k % 3) * 0.12, Math.sin(a) * (1.05 + (k % 2) * 0.18));
-        g.add(drop);
-      }
-      return g;
-    }
-
-    if (/نودلز|رامن|سوبا|شعيرية|بلاليط|أرز|جريش|سليق/.test(t)) {
-      const isRice = /أرز|جريش|سليق/.test(t);
-      if (isRice) {
-        const rMat = S({color: /صيادية/.test(t) ? 0x8c5a32 : /مضغوط/.test(t) ? 0xe5be78 : 0xf7f1e3, roughness: 0.72});
-        for (let k = 0; k < 28; k++) {
-          const a = k * 2.399, r = Math.sqrt(k / 28) * 0.62;
-          const grn = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), rMat);
-          grn.scale.set(1.2, 0.7, 0.9);
-          grn.position.set(Math.cos(a) * r, (1 - r) * 0.18, Math.sin(a) * r);
-          g.add(grn);
+    // أ) بهارات وتوابل وأعشاب وزعفران وسمسم ومكسرات
+    if (/هيل|قرفة|لومي|زعفران|قرنفل|فلفل|كمون|كزبرة|بقدونس|نعناع|زعتر|سمسم|مكسرات|فستق|لوز|بصل أخضر|ورق|ورد|ساكورا|cardamom|cinnamon|saffron|sesame|mint|herbs|spices/.test(t)) {
+      if (/نعناع|كزبرة|بقدونس|زعتر|ورق|mint|herbs/.test(t)) {
+        const leafMat = S({color: 0x2f8a3e, roughness: 0.55, side: THREE.DoubleSide});
+        for (let i = 0; i < 7; i++) {
+          const a = (i / 7) * Math.PI * 2;
+          const lf = new THREE.Mesh(new THREE.CircleGeometry(0.14, 10), leafMat);
+          lf.scale.set(1.45, 0.72, 1);
+          lf.position.set(Math.cos(a) * 0.36, (i % 2) * 0.07, Math.sin(a) * 0.36);
+          lf.rotation.set(-0.9 + (i % 3) * 0.2, a, 0.3);
+          g.add(lf);
         }
-      } else {
-        const nMat = S({color: /سوبا/.test(t) ? 0x8b7560 : 0xf4cf76, roughness: 0.45});
-        for (let s = 0; s < 9; s++) {
-          const pts = [];
-          for (let j = 0; j <= 14; j++) {
-            const u = (j / 14) * 2 - 1;
-            pts.push(new THREE.Vector3(u * 0.85, Math.sin(j * 1.4 + s) * 0.09 + (s - 4) * 0.025, Math.cos(j * 1.1 + s * 1.5) * 0.42));
-          }
-          g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 22, 0.032, 6, false), nMat));
+        return g;
+      }
+
+      if (/ورد|ساكورا|كرز|rose|sakura/.test(t)) {
+        const roseMat = S({color: 0xf498b8, emissive: 0xb83868, emissiveIntensity: 0.25, roughness: 0.45, side: THREE.DoubleSide});
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const pt = new THREE.Mesh(new THREE.CircleGeometry(0.12, 10), roseMat);
+          pt.scale.set(1.3, 0.85, 1);
+          pt.position.set(Math.cos(a) * 0.38, (i % 3) * 0.05, Math.sin(a) * 0.38);
+          pt.rotation.set(0.5, a, 0.4);
+          g.add(pt);
+        }
+        return g;
+      }
+
+      // توابل مشكلة / هيل / قرفة / لومي / زعفران / سمسم / مكسرات
+      const hasCardamom = /هيل|cardamom/.test(t);
+      const hasCinnamon = /قرفة|cinnamon/.test(t);
+      const hasLoomi = /لومي/.test(t);
+      const hasSaffron = /زعفران|saffron/.test(t);
+
+      if (hasCinnamon) {
+        const cinMat = S({color: 0x6b3218, roughness: 0.82});
+        const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.95, 12), cinMat);
+        stick.rotation.set(0.15, 0.2, Math.PI / 2 - 0.18);
+        g.add(stick);
+      }
+      if (hasLoomi) {
+        const loomiMat = S({color: 0x261d17, roughness: 0.88});
+        const loomi = new THREE.Mesh(new THREE.SphereGeometry(0.16, 18, 14), loomiMat);
+        loomi.position.set(0.32, 0.08, 0.06);
+        g.add(loomi);
+      }
+      if (hasSaffron) {
+        const safMat = S({color: 0xd93018, emissive: 0x8c1808, emissiveIntensity: 0.35});
+        for (let k = 0; k < 6; k++) {
+          const th = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.26, 4), safMat);
+          th.position.set(-0.2 + (k - 2.5) * 0.07, 0.08, 0.14);
+          th.rotation.set(0.5, k * 0.7, 0.8);
+          g.add(th);
         }
       }
-      return g;
-    }
 
-    if (/لحم|حاشي|دجاج|كاتسو|سلمون/.test(t)) {
-      const isSalmon = /سلمون/.test(t);
-      const isChick = /دجاج|كاتسو/.test(t);
-      const outer = S({color: isSalmon ? 0xc85828 : isChick ? 0xc87c2a : 0x4c2418, roughness: 0.42});
-      const inner = S({color: isSalmon ? 0xf28c5c : isChick ? 0xf5ead6 : 0x9e4844, roughness: 0.38});
-      const count = isSalmon ? 2 : 4;
+      const podMat = S({
+        color: hasCardamom ? 0x6b9e42 : /فستق/.test(t) ? 0x7cb342 : /سمسم/.test(t) ? 0xf5e6c8 : 0x8a5a32,
+        roughness: 0.62,
+      });
+      const seedMat = S({color: 0x2b1810, roughness: 0.5});
+      const count = hasCardamom || !hasCinnamon ? 6 : 4;
       for (let i = 0; i < count; i++) {
-        const sl = new THREE.Group();
-        const slab = new THREE.Mesh(new THREE.BoxGeometry(isSalmon ? 0.92 : 0.44, 0.13, isSalmon ? 0.48 : 0.34), outer);
-        const core = new THREE.Mesh(new THREE.BoxGeometry(isSalmon ? 0.84 : 0.36, 0.136, isSalmon ? 0.4 : 0.26), inner);
-        sl.add(slab, core);
-        sl.position.set((i - (count - 1) / 2) * (isSalmon ? 0.1 : 0.34), (i % 2) * 0.05, (i - (count - 1) / 2) * 0.1);
-        sl.rotation.set(0.22, -0.3 + i * 0.18, -0.18);
-        g.add(sl);
+        const a = (i / count) * Math.PI * 2;
+        const podGrp = new THREE.Group();
+        const pod = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 10), podMat);
+        pod.scale.set(0.75, 1.35, 0.75);
+        podGrp.add(pod);
+        if (hasCardamom) {
+          const core = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), seedMat);
+          core.position.y = 0.02;
+          podGrp.add(core);
+        }
+        podGrp.position.set(Math.cos(a) * 0.28, (i % 2) * 0.06, Math.sin(a) * 0.28);
+        podGrp.rotation.set(0.35 + (i % 3) * 0.2, a, 0.25);
+        g.add(podGrp);
       }
       return g;
     }
 
-    if (/بيض|تاماغوياكي/.test(t)) {
+    // ب) زبادي / كريمة / لبنة / قشطة / رغوة / آيس كريم
+    if (/زبادي|كريمة|لبنة|قشطة|فوم|رغوة|آيس|ماتشا كريمة|yogurt|cream|labneh|foam|ice cream/.test(t)) {
+      const creamCol = /ماتشا/.test(t) ? 0x88b850 : /ورد|ساكورا/.test(t) ? 0xf8c4d4 : 0xfffaf0;
+      const creamMat = S({color: creamCol, roughness: 0.28, metalness: 0.04});
+      const swirlPts = [
+        [0.0, 0.0],
+        [0.25, 0.08],
+        [0.45, 0.22],
+        [0.34, 0.36],
+        [0.12, 0.44],
+        [0.0, 0.48],
+      ].map(([r, y]) => new THREE.Vector2(r, y));
+      const swirl = new THREE.Mesh(new THREE.LatheGeometry(swirlPts, 28), creamMat);
+      swirl.rotation.z = 0.22;
+      g.add(swirl);
+      for (let k = 0; k < 5; k++) {
+        const a = (k / 5) * Math.PI * 2;
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 10), creamMat);
+        puff.position.set(Math.cos(a) * 0.42, 0.1 + (k % 2) * 0.08, Math.sin(a) * 0.42);
+        g.add(puff);
+      }
+      return g;
+    }
+
+    // ج) بيض متبل / بيض رامن / تاماغوياكي
+    if (/بيض|تاماغوياكي|egg|tamago/.test(t)) {
       const whiteM = S({color: 0xfaf4e6, roughness: 0.22});
       const yolkM = S({color: 0xf48c14, emissive: 0xc45808, emissiveIntensity: 0.22, roughness: 0.18});
-      [-0.38, 0.38].forEach((ox, i) => {
+      [-0.36, 0.36].forEach((ox, i) => {
         const eg = new THREE.Group();
-        const w = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 14), whiteM);
+        const w = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 14), whiteM);
         w.scale.set(1.25, 0.52, 0.95);
-        const y = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12), yolkM);
+        const y = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), yolkM);
         y.scale.set(1.1, 0.55, 1.0);
-        y.position.y = 0.07;
+        y.position.y = 0.065;
         eg.add(w, y);
-        eg.position.set(ox, i * 0.08, i ? -0.1 : 0.1);
+        eg.position.set(ox, i * 0.07, i ? -0.1 : 0.1);
         eg.rotation.set(0.32, i ? -0.35 : 0.35, i ? -0.2 : 0.2);
         g.add(eg);
       });
       return g;
     }
 
-    if (/ثلج/.test(t)) {
-      const iceM = S({color: 0xe6f8ff, transparent: true, opacity: 0.55, roughness: 0.06, metalness: 0.15});
-      [[-0.36, 0, 0.12], [0.32, 0.1, -0.14], [0, 0.2, 0.22]].forEach(([x, y, z], i) => {
-        const c = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.28), iceM);
-        c.position.set(x, y, z);
-        c.rotation.set(0.4 + i, 0.6 * i, 0.3);
-        g.add(c);
+    // د) نودلز / رامن / سوبا / شعيرية / بلاليط / أرز / جريش / سليق
+    if (/نودلز|رامن|سوبا|شعيرية|بلاليط|أرز|رز|جريش|سليق|noodles|ramen|soba|rice/.test(t)) {
+      const isRice = /أرز|رز|جريش|سليق|rice/.test(t);
+      if (isRice) {
+        const rCol = /صيادية|بني/.test(t) ? 0x8c5a32 : /كبسة|مضغوط|زعفران/.test(t) ? 0xe5be78 : 0xf7f1e3;
+        const rMat = S({color: rCol, roughness: 0.72});
+        for (let k = 0; k < 28; k++) {
+          const a = k * 2.399,
+            r = Math.sqrt(k / 28) * 0.58;
+          const grn = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), rMat);
+          grn.scale.set(1.25, 0.7, 0.9);
+          grn.position.set(Math.cos(a) * r, (1 - r) * 0.16, Math.sin(a) * r);
+          g.add(grn);
+        }
+      } else {
+        const nCol = /سوبا|soba/.test(t) ? 0x8b7560 : 0xf4cf76;
+        const nMat = S({color: nCol, roughness: 0.45});
+        for (let s = 0; s < 8; s++) {
+          const pts = [];
+          for (let j = 0; j <= 12; j++) {
+            const u = (j / 12) * 2 - 1;
+            pts.push(
+              new THREE.Vector3(u * 0.76, Math.sin(j * 1.4 + s) * 0.08 + (s - 3.5) * 0.02, Math.cos(j * 1.1 + s * 1.5) * 0.36)
+            );
+          }
+          g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, 0.028, 6, false), nMat));
+        }
+      }
+      return g;
+    }
+
+    // هـ) لحوم / حاشي / واغيو / دجاج / كاتسو / سلمون / روبيان
+    if (/لحم|حاشي|واغيو|دجاج|كاتسو|سلمون|سمك|روبيان|beef|wagyu|chicken|katsu|salmon|shrimp/.test(t)) {
+      const isSalmon = /سلمون|سمك|salmon/.test(t);
+      const isChick = /دجاج|كاتسو|chicken|katsu/.test(t);
+      const outer = S({color: isSalmon ? 0xc85828 : isChick ? 0xc87c2a : 0x4c2418, roughness: 0.42});
+      const inner = S({color: isSalmon ? 0xf28c5c : isChick ? 0xf5ead6 : 0x9e4844, roughness: 0.38});
+      const count = isSalmon ? 2 : 4;
+      for (let i = 0; i < count; i++) {
+        const sl = new THREE.Group();
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(isSalmon ? 0.84 : 0.42, 0.12, isSalmon ? 0.44 : 0.32), outer);
+        const core = new THREE.Mesh(new THREE.BoxGeometry(isSalmon ? 0.76 : 0.34, 0.126, isSalmon ? 0.36 : 0.24), inner);
+        sl.add(slab, core);
+        sl.position.set((i - (count - 1) / 2) * (isSalmon ? 0.1 : 0.31), (i % 2) * 0.05, (i - (count - 1) / 2) * 0.09);
+        sl.rotation.set(0.22, -0.3 + i * 0.18, -0.18);
+        g.add(sl);
+      }
+      return g;
+    }
+
+    // و) مكعبات (مانجو، فواكه، جبن، ثلج، خضار مقطعة)
+    if (/مانجو|مكعبات|جبن|ثلج|فواكه|خيار|طماطم|قرع|باذنجان|بطاطس|mango|cubes|cheese|ice|cucumber|tomato/.test(t)) {
+      const cubeCol = /مانجو|mango/.test(t)
+        ? 0xf59f16
+        : /ثلج|ice/.test(t)
+        ? 0xdff6ff
+        : /جبن|cheese/.test(t)
+        ? 0xfff6e0
+        : /طماطم|tomato/.test(t)
+        ? 0xd93829
+        : /خيار|cucumber/.test(t)
+        ? 0x56a844
+        : /باذنجان/.test(t)
+        ? 0x5a2858
+        : 0xe68a2e;
+      const isIce = /ثلج|ice/.test(t);
+      const cubeMat = S({
+        color: cubeCol,
+        roughness: isIce ? 0.08 : 0.26,
+        metalness: isIce ? 0.12 : 0.04,
+        transparent: isIce,
+        opacity: isIce ? 0.62 : 0.98,
+      });
+      const offsets = [
+        [-0.36, 0.08, 0.18],
+        [0.34, -0.05, 0.22],
+        [-0.22, -0.08, -0.32],
+        [0.28, 0.12, -0.26],
+        [0.0, 0.16, 0.02],
+        [-0.48, 0.0, -0.06],
+        [0.46, 0.04, 0.04],
+      ];
+      offsets.forEach(([ox, oy, oz], idx) => {
+        const sz = 0.18 + (idx % 3) * 0.04;
+        const cb = new THREE.Mesh(new THREE.BoxGeometry(sz, sz, sz), cubeMat);
+        cb.position.set(ox, oy, oz);
+        cb.rotation.set(0.35 + idx * 0.4, idx * 0.7, 0.25 - idx * 0.2);
+        g.add(cb);
       });
       return g;
     }
 
-    if (/جيوزا|سمبوسة|تاكوياكي|موتشي|أونيجيري|سوشي|بان كيك|تميس|ساندو|تمر|جبن|لبنة|فول|كرات|لفائف|تمبورا|قرع|باذنجان/.test(t)) {
-      const col = /تمر/.test(t) ? 0x5c2b12 : /جبن|لبنة|موتشي/.test(t) ? 0xf8f3e8 : /قرع/.test(t) ? 0xe58d24 : /باذنجان/.test(t) ? 0x5a2858 : /فول/.test(t) ? 0x9c7448 : 0xdca04c;
+    // ز) معجنات، مقبلات، حلويات، تمر، فول، سوشي، تمبورا
+    if (/جيوزا|سمبوسة|تاكوياكي|موتشي|أونيجيري|سوشي|بان كيك|تميس|ساندو|تمر|فول|كرات|لفائف|تمبورا|خبز|توست|gyoza|samosa|takoyaki|mochi|onigiri|sushi|pancake|dates|tempura/.test(t)) {
+      const col = /تمر|dates/.test(t)
+        ? 0x5c2b12
+        : /موتشي|mochi/.test(t)
+        ? 0xf8d8e4
+        : /فول/.test(t)
+        ? 0x9c7448
+        : /سوشي|sushi/.test(t)
+        ? 0x26322c
+        : 0xdca04c;
       const mat = S({color: col, roughness: 0.55});
+      const isTri = /سمبوسة|أونيجيري|samosa|onigiri/.test(t);
+      const isFlat = /بان كيك|تميس|خبز|توست|pancake/.test(t);
       for (let i = 0; i < 3; i++) {
         const a = (i / 3) * Math.PI * 2 + 0.4;
-        const m = new THREE.Mesh(
-          /سمبوسة|أونيجيري/.test(t) ? new THREE.ConeGeometry(0.28, 0.22, 3) : /بان كيك|تميس/.test(t) ? new THREE.CylinderGeometry(0.45, 0.45, 0.14, 24) : new THREE.SphereGeometry(0.22, 18, 14),
-          mat
-        );
-        if (/بان كيك|تميس/.test(t)) m.position.set(0, i * 0.16 - 0.1, 0);
-        else m.position.set(Math.cos(a) * 0.36, (i - 1) * 0.04, Math.sin(a) * 0.36);
+        const geo = isTri
+          ? new THREE.ConeGeometry(0.28, 0.22, 3)
+          : isFlat
+          ? new THREE.CylinderGeometry(0.45, 0.45, 0.13, 24)
+          : new THREE.SphereGeometry(0.22, 18, 14);
+        const m = new THREE.Mesh(geo, mat);
+        if (isFlat) {
+          m.position.set(0, i * 0.15 - 0.1, 0);
+        } else {
+          m.position.set(Math.cos(a) * 0.36, (i - 1) * 0.04, Math.sin(a) * 0.36);
+        }
         m.rotation.set(0.15, a, 0.1);
         g.add(m);
       }
       return g;
     }
 
-    const cinMat = S({color: 0x6b3218, roughness: 0.82});
-    const loomiMat = S({color: 0x2b2019, roughness: 0.88});
-    const cardMat = S({color: 0x8ea856, roughness: 0.65});
-    const safMat = S({color: 0xd93018, emissive: 0x8c1808, emissiveIntensity: 0.35});
-    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1.05, 12), cinMat);
-    stick.rotation.set(0.15, 0.2, Math.PI / 2 - 0.18);
-    g.add(stick);
-    const loomi = new THREE.Mesh(
-      new THREE.SphereGeometry(0.18, 18, 14),
-      /ليمون|برتقال|يوزو/.test(t) ? S({color: 0xf4be24, roughness: 0.45}) :
-      /طماطم/.test(t) ? S({color: 0xc82a1e, roughness: 0.35}) :
-      /إدامامي|خيار|نعناع|زعتر|زيتون/.test(t) ? S({color: 0x489836, roughness: 0.55}) :
-      /ورد|ساكورا|كرز/.test(t) ? S({color: 0xf4a2be, roughness: 0.45}) : loomiMat
-    );
-    loomi.position.set(0.32, 0.22, 0.06);
-    g.add(loomi);
-    for (let k = 0; k < 4; k++) {
-      const pod = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), cardMat);
-      pod.scale.set(1.5, 0.78, 0.85);
-      pod.position.set(-0.26 + k * 0.16, 0.28 + (k % 2) * 0.1, -0.08 + (k % 2) * 0.16);
-      pod.rotation.set(0.4, k * 1.1, 0.5);
-      g.add(pod);
+    // ح) سوائل، مرق، صلصات، صويا، حليب، عصير، عسل، دبس، كراميل
+    if (/صويا|حليب|عصير|مرق|صلصة|صوص|عسل|كراميل|زيت|دبس|طحينة|تتبيلة|فوار|ماء|شاي|سموذي|ماتشا|كركديه|قهوة|soy|milk|juice|broth|sauce|honey|caramel|oil|tahini/.test(t)) {
+      const col = /صويا|حليب|milk|soy/.test(t)
+        ? 0xf7efe0
+        : /كركديه|دقوس|طماطم|رمان/.test(t)
+        ? 0xc42828
+        : /ماتشا|زيت|matcha|oil/.test(t)
+        ? 0x6ea034
+        : /ورد|ساكورا|rose/.test(t)
+        ? 0xf29ab6
+        : /عسل|كراميل|مرق|دبس|تيرياكي|broth|honey|teriyaki/.test(t)
+        ? 0xd98422
+        : /طحينة|tahini/.test(t)
+        ? 0xe8d8b8
+        : 0xe8a428;
+      const mat = S({
+        color: col,
+        emissive: col,
+        emissiveIntensity: 0.18,
+        roughness: 0.16,
+        metalness: 0.08,
+        transparent: true,
+        opacity: 0.88,
+        side: THREE.DoubleSide,
+      });
+      const splashPts = [
+        [0.22, 0.0],
+        [0.58, 0.06],
+        [0.84, 0.22],
+        [0.96, 0.42],
+        [0.86, 0.3],
+        [0.64, 0.12],
+        [0.28, 0.04],
+      ].map(([r, y]) => new THREE.Vector2(r, y));
+      const splashGeo = new THREE.LatheGeometry(splashPts, 32);
+      const posAttr = splashGeo.attributes.position;
+      for (let i = 0; i < posAttr.count; i++) {
+        const vx = posAttr.getX(i),
+          vy = posAttr.getY(i),
+          vz = posAttr.getZ(i);
+        const ang = Math.atan2(vz, vx);
+        posAttr.setY(i, vy + Math.sin(ang * 5) * 0.1 * Math.hypot(vx, vz));
+      }
+      splashGeo.computeVertexNormals();
+      g.add(new THREE.Mesh(splashGeo, mat));
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2;
+        const drop = new THREE.Mesh(new THREE.SphereGeometry(0.032 + (k % 2) * 0.012, 8, 8), mat);
+        drop.position.set(Math.cos(a) * 0.88, 0.24 + (k % 3) * 0.09, Math.sin(a) * 0.88);
+        g.add(drop);
+      }
+      return g;
     }
-    for (let k = 0; k < 6; k++) {
-      const th = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.28, 4), safMat);
-      th.position.set(-0.2 + (k - 2.5) * 0.07, 0.14, 0.14);
-      th.rotation.set(0.5, k * 0.7, 0.8);
-      g.add(th);
+
+    // ط) شكل افتراضي أنيق لأي مكون إضافي غير مصنف
+    const gemMat = S({color: 0xd8b26a, roughness: 0.35, metalness: 0.4});
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * Math.PI * 2;
+      const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), gemMat);
+      m.position.set(Math.cos(a) * 0.32, (k % 2) * 0.06, Math.sin(a) * 0.32);
+      g.add(m);
     }
     return g;
   }
 
-  const layerPriority = txt => {
-    const s = (txt || '').toLowerCase();
-    if (/مرق|صلصة|صوص|عسل|كراميل|زيت|دبس|طحينة|تتبيلة|فوار|ماء|حليب|عصير|شاي|سموذي|ماتشا|كركديه|قهوة/.test(s)) return 0;
-    if (/نودلز|رامن|سوبا|شعيرية|بلاليط|أرز|جريش|سليق/.test(s)) return 1;
-    if (/لحم|حاشي|دجاج|كاتسو|سلمون|فول|جيوزا|سمبوسة|تاكوياكي|موتشي|أونيجيري|سوشي|بان كيك|تميس|ساندو|تمر|جبن|لبنة|كرات|لفائف|تمبورا|قرع|باذنجان/.test(s)) return 2;
-    if (/بيض|تاماغوياكي|ثلج/.test(s)) return 3;
-    return 4;
-  };
+  /* ---------- 3. ترتيب وفصل مكونات أي طبق أو مشروب عمودياً ---------- */
+  const rawIngs =
+    dish.ingAr && dish.ingAr.length
+      ? dish.ingAr
+      : dish.ingredients && dish.ingredients.length
+      ? dish.ingredients
+      : ['مرق وتتبيلة خاصة', 'قاعدة الطبق', 'المكون الرئيسي', 'بهارات وزينة'];
 
-  const rawIngs = dish.ingAr || dish.ingredients || ['مرق وتتبيلة خاصة', 'قاعدة الطبق', 'المكون الرئيسي', 'لمسة نهائية'];
-  const orderedIngs = [...rawIngs].sort((a, b) => layerPriority(a) - layerPriority(b));
-  if (!orderedIngs.some(x => layerPriority(x) === 4)) orderedIngs.push('بهارات لومي وهيل وقرفة وزعفران');
+  // عكس الترتيب ليكون العنصر الأخير/العلوي في الأعلى والمكونات الأساسية في الأسفل فوق الطبق/الكأس
+  const stackedIngs = [...rawIngs].reverse();
+  const baseY = isDrink ? 0.95 : isBowl ? 0.88 : 0.36;
+  const stepY = stackedIngs.length > 5 ? 0.5 : 0.62;
 
-  const layers = orderedIngs.map((txt, i) => {
-    const mesh = makeLayerMesh(txt, i);
-    const baseY = isDrink ? 0.55 : isBowl ? 0.68 : 0.22;
-    const stepY = 0.52;
-    const targetY = baseY + 0.42 + i * stepY;
+  const layers = stackedIngs.map((txt, i) => {
+    const mesh = makeLayerMesh(txt);
+    const targetY = baseY + i * stepY;
     mesh.position.y = baseY;
     root.add(mesh);
     return {mesh, baseY, targetY, phase: i * 1.15};
   });
 
-  const petMat = S({color: 0xf8b6cc, emissive: 0xc24874, emissiveIntensity: 0.35, side: THREE.DoubleSide, roughness: 0.6});
+  // بتلات ساكورا طايرة حول المشهد
+  const petMat = S({
+    color: 0xf8b6cc,
+    emissive: 0xc24874,
+    emissiveIntensity: 0.35,
+    side: THREE.DoubleSide,
+    roughness: 0.6,
+  });
   const floatPets = Array.from({length: 7}, (_, i) => {
     const p = new THREE.Mesh(new THREE.CircleGeometry(0.095, 8), petMat);
     p.scale.set(1.3, 0.82, 1);
     const a = (i / 7) * Math.PI * 2;
-    p.position.set(Math.cos(a) * 1.55, 0.6 + (i % 4) * 0.55, Math.sin(a) * 1.25);
+    p.position.set(Math.cos(a) * 1.65, 0.8 + (i % 4) * 0.65, Math.sin(a) * 1.35);
     scene.add(p);
     return {p, a, y0: p.position.y, spd: 0.5 + (i % 3) * 0.25};
   });
 
-  let explode = 0, explodeTarget = 1;
-  let rotY = 0, rotYT = 0.25, rotX = 0.08, rotXT = 0.08;
-  let drag = null, t = 0, dead = false, rafId = 0;
-  let lastW = 0, lastH = 0;
+  let explode = 0,
+    explodeTarget = 1;
+  let rotY = 0,
+    rotYT = 0.2,
+    rotX = 0.06,
+    rotXT = 0.06;
+  let drag = null,
+    t = 0,
+    dead = false,
+    rafId = 0;
+  let lastW = 0,
+    lastH = 0;
 
-  const onDown = e => { drag = {x: e.clientX, y: e.clientY, ry: rotYT, rx: rotXT}; };
+  const onDown = e => {
+    drag = {x: e.clientX, y: e.clientY, ry: rotYT, rx: rotXT};
+  };
   const onMove = e => {
     if (!drag) return;
     rotYT = drag.ry + (e.clientX - drag.x) * 0.012;
     rotXT = clamp(drag.rx + (e.clientY - drag.y) * 0.008, -0.35, 0.55);
   };
-  const onUp = () => { drag = null; };
+  const onUp = () => {
+    drag = null;
+  };
   canvas.addEventListener('pointerdown', onDown);
   addEventListener('pointermove', onMove);
   addEventListener('pointerup', onUp);
@@ -3394,17 +3634,17 @@ export function createDish3D(canvas, dish) {
     size();
     t += 0.016;
     explode += (explodeTarget - explode) * 0.08;
-    if (!drag) rotYT += 0.005;
+    if (!drag) rotYT += 0.004;
     rotY += (rotYT - rotY) * 0.1;
     rotX += (rotXT - rotX) * 0.1;
     root.rotation.y = rotY;
     root.rotation.x = rotX;
 
     layers.forEach((L, idx) => {
-      const bob = Math.sin(t * 2.1 + L.phase) * 0.045 * explode;
+      const bob = Math.sin(t * 2.0 + L.phase) * 0.045 * explode;
       L.mesh.position.y = lerp(L.baseY, L.targetY, explode) + bob;
-      L.mesh.rotation.y = Math.sin(t * 0.7 + idx) * 0.24 * explode;
-      const sc = lerp(0.65, 1.05, Math.min(1, explode * 1.15));
+      L.mesh.rotation.y = Math.sin(t * 0.65 + idx) * 0.2 * explode;
+      const sc = lerp(0.68, 1.05, Math.min(1, explode * 1.15));
       L.mesh.scale.setScalar(sc);
     });
 
@@ -3419,9 +3659,16 @@ export function createDish3D(canvas, dish) {
   tick();
 
   return {
-    setExplode(v) { explodeTarget = clamp(v, 0, 1); },
-    toggle() { explodeTarget = explodeTarget > 0.5 ? 0 : 1; return explodeTarget > 0.5; },
-    get exploded() { return explodeTarget > 0.5; },
+    setExplode(v) {
+      explodeTarget = clamp(v, 0, 1);
+    },
+    toggle() {
+      explodeTarget = explodeTarget > 0.5 ? 0 : 1;
+      return explodeTarget > 0.5;
+    },
+    get exploded() {
+      return explodeTarget > 0.5;
+    },
     resize: size,
     dispose() {
       dead = true;
