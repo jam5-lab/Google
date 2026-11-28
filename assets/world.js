@@ -3085,37 +3085,45 @@ export async function createWorld(canvas, opts = {}) {
 }
 
 /* =====================================================================================
-   REAL-TIME 3D VERTICAL EXPLODED DISH DECONSTRUCTION STAGE
+   REAL-TIME 3D VERTICAL EXPLODED DISH DECONSTRUCTION STAGE (FIXED & SELF-RESIZING)
    ===================================================================================== */
 export function createDish3D(canvas, dish) {
-  const renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true, powerPreference: 'high-performance'});
+  if (!canvas || !dish) return null;
+
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: true,
+    powerPreference: 'high-performance',
+  });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.18;
+  renderer.toneMappingExposure = 1.22;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 40);
-  camera.position.set(0, 1.85, 5.4);
-  camera.lookAt(0, 0.95, 0);
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 40);
+  camera.position.set(0, 2.15, 6.2);
+  camera.lookAt(0, 1.15, 0);
 
-  scene.add(new THREE.HemisphereLight(0xfff4e0, 0x0b3026, 0.95));
-  const keyL = new THREE.DirectionalLight(0xffdfb8, 2.2);
+  scene.add(new THREE.HemisphereLight(0xfff4e0, 0x0b3026, 1.05));
+  const keyL = new THREE.DirectionalLight(0xffdfb8, 2.3);
   keyL.position.set(3.2, 5.5, 4.0);
   scene.add(keyL);
-  const rimL = new THREE.DirectionalLight(0xf6b8cc, 1.25);
+  const rimL = new THREE.DirectionalLight(0xf6b8cc, 1.35);
   rimL.position.set(-3.8, 3.0, -2.5);
   scene.add(rimL);
-  const warmUp = new THREE.PointLight(0xffaa48, 2.4, 12, 1.5);
-  warmUp.position.set(0, 0.9, 2.4);
+  const warmUp = new THREE.PointLight(0xffaa48, 2.5, 12, 1.5);
+  warmUp.position.set(0, 1.1, 2.6);
   scene.add(warmUp);
 
   const S = o => new THREE.MeshStandardMaterial(o);
   const root = new THREE.Group();
   scene.add(root);
 
-  const dishTex = new THREE.TextureLoader().load(window.__A ? window.__A(dish.img) : dish.img);
-  dishTex.colorSpace = THREE.SRGBColorSpace;
+  const imgSrc = dish.img ? (window.__A ? window.__A(dish.img) : dish.img) : '';
+  const dishTex = imgSrc ? new THREE.TextureLoader().load(imgSrc) : null;
+  if (dishTex) dishTex.colorSpace = THREE.SRGBColorSpace;
 
   const id = dish.id || '';
   const isDrink = dish.course === 'drink';
@@ -3147,7 +3155,7 @@ export function createDish3D(canvas, dish) {
   } else if (isBowl) {
     const pts = [[0,0],[0.48,0],[0.54,0.14],[0.88,0.34],[1.14,0.64],[1.22,0.82],[1.16,0.84],[1.06,0.62],[0.78,0.34],[0.44,0.16],[0,0.16]].map(([a,b])=>new THREE.Vector2(a,b));
     baseGrp.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 44), darkCer));
-    const surface = new THREE.Mesh(new THREE.CircleGeometry(1.1, 36), S({map: dishTex, roughness: 0.35}));
+    const surface = new THREE.Mesh(new THREE.CircleGeometry(1.1, 36), S(dishTex ? {map: dishTex, roughness: 0.35} : {color: 0x3b2a1e, roughness: 0.4}));
     surface.rotation.x = -Math.PI / 2;
     surface.position.y = 0.72;
     baseGrp.add(surface);
@@ -3158,19 +3166,26 @@ export function createDish3D(canvas, dish) {
     rim.rotation.x = Math.PI / 2;
     rim.position.y = 0.175;
     baseGrp.add(rim);
-    const surface = new THREE.Mesh(new THREE.CircleGeometry(1.06, 36), S({map: dishTex, roughness: 0.32}));
+    const surface = new THREE.Mesh(new THREE.CircleGeometry(1.06, 36), S(dishTex ? {map: dishTex, roughness: 0.32} : {color: 0x3b2a1e, roughness: 0.4}));
     surface.rotation.x = -Math.PI / 2;
     surface.position.y = 0.065;
     baseGrp.add(surface);
   }
 
-  function makeLayerMesh(textAr, idx) {
+  function makeLayerMesh(textAr) {
     const t = (textAr || '').toLowerCase();
     const g = new THREE.Group();
 
+    const guideRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.95, 0.008, 6, 40),
+      S({color: 0xd8b26a, transparent: true, opacity: 0.42, roughness: 0.3})
+    );
+    guideRing.rotation.x = Math.PI / 2;
+    g.add(guideRing);
+
     if (/مرق|صلصة|صوص|عسل|كراميل|زيت|دبس|طحينة|تتبيلة|فوار|ماء|حليب|عصير|شاي|سموذي|ماتشا|كركديه|قهوة/.test(t)) {
       const col = /كركديه|دقوس|طماطم/.test(t) ? 0xc42828 : /ماتشا|زيت|نعناع/.test(t) ? 0x6ea034 : /حليب|زبادي/.test(t) ? 0xf6eedf : /ورد|ساكورا/.test(t) ? 0xf29ab6 : /عسل|كراميل|مرق|سمن|دبس|تيرياكي/.test(t) ? 0xd98422 : 0xe8a428;
-      const mat = S({color: col, emissive: col, emissiveIntensity: 0.18, roughness: 0.14, metalness: 0.12, transparent: true, opacity: 0.86, side: THREE.DoubleSide});
+      const mat = S({color: col, emissive: col, emissiveIntensity: 0.22, roughness: 0.14, metalness: 0.12, transparent: true, opacity: 0.88, side: THREE.DoubleSide});
       const splashPts = [[0.25, 0], [0.68, 0.06], [0.98, 0.24], [1.12, 0.48], [1.02, 0.34], [0.76, 0.14], [0.3, 0.05]].map(([a,b])=>new THREE.Vector2(a,b));
       const splashGeo = new THREE.LatheGeometry(splashPts, 36);
       const posAttr = splashGeo.attributes.position;
@@ -3183,7 +3198,7 @@ export function createDish3D(canvas, dish) {
       g.add(new THREE.Mesh(splashGeo, mat));
       for (let k = 0; k < 10; k++) {
         const a = (k / 10) * Math.PI * 2;
-        const drop = new THREE.Mesh(new THREE.SphereGeometry(0.032 + (k % 3) * 0.012, 8, 8), mat);
+        const drop = new THREE.Mesh(new THREE.SphereGeometry(0.036 + (k % 3) * 0.012, 8, 8), mat);
         drop.position.set(Math.cos(a) * (1.05 + (k % 2) * 0.18), 0.32 + (k % 3) * 0.12, Math.sin(a) * (1.05 + (k % 2) * 0.18));
         g.add(drop);
       }
@@ -3286,7 +3301,13 @@ export function createDish3D(canvas, dish) {
     const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1.05, 12), cinMat);
     stick.rotation.set(0.15, 0.2, Math.PI / 2 - 0.18);
     g.add(stick);
-    const loomi = new THREE.Mesh(new THREE.SphereGeometry(0.18, 18, 14), /ليمون|برتقال|يوزو/.test(t) ? S({color: 0xf4be24, roughness: 0.45}) : /طماطم/.test(t) ? S({color: 0xc82a1e, roughness: 0.35}) : /إدامامي|خيار|نعناع|زعتر|زيتون/.test(t) ? S({color: 0x489836, roughness: 0.55}) : /ورد|ساكورا|كرز/.test(t) ? S({color: 0xf4a2be, roughness: 0.45}) : loomiMat);
+    const loomi = new THREE.Mesh(
+      new THREE.SphereGeometry(0.18, 18, 14),
+      /ليمون|برتقال|يوزو/.test(t) ? S({color: 0xf4be24, roughness: 0.45}) :
+      /طماطم/.test(t) ? S({color: 0xc82a1e, roughness: 0.35}) :
+      /إدامامي|خيار|نعناع|زعتر|زيتون/.test(t) ? S({color: 0x489836, roughness: 0.55}) :
+      /ورد|ساكورا|كرز/.test(t) ? S({color: 0xf4a2be, roughness: 0.45}) : loomiMat
+    );
     loomi.position.set(0.32, 0.22, 0.06);
     g.add(loomi);
     for (let k = 0; k < 4; k++) {
@@ -3313,12 +3334,16 @@ export function createDish3D(canvas, dish) {
     if (/بيض|تاماغوياكي|ثلج/.test(s)) return 3;
     return 4;
   };
-  const orderedIngs = [...(dish.ingAr || [])].sort((a, b) => layerPriority(a) - layerPriority(b));
+
+  const rawIngs = dish.ingAr || dish.ingredients || ['مرق وتتبيلة خاصة', 'قاعدة الطبق', 'المكون الرئيسي', 'لمسة نهائية'];
+  const orderedIngs = [...rawIngs].sort((a, b) => layerPriority(a) - layerPriority(b));
   if (!orderedIngs.some(x => layerPriority(x) === 4)) orderedIngs.push('بهارات لومي وهيل وقرفة وزعفران');
+
   const layers = orderedIngs.map((txt, i) => {
     const mesh = makeLayerMesh(txt, i);
-    const baseY = isDrink ? 0.55 : isBowl ? 0.68 : 0.2;
-    const targetY = baseY + 0.34 + i * (1.88 / Math.max(4, orderedIngs.length));
+    const baseY = isDrink ? 0.55 : isBowl ? 0.68 : 0.22;
+    const stepY = 0.52;
+    const targetY = baseY + 0.42 + i * stepY;
     mesh.position.y = baseY;
     root.add(mesh);
     return {mesh, baseY, targetY, phase: i * 1.15};
@@ -3337,6 +3362,7 @@ export function createDish3D(canvas, dish) {
   let explode = 0, explodeTarget = 1;
   let rotY = 0, rotYT = 0.25, rotX = 0.08, rotXT = 0.08;
   let drag = null, t = 0, dead = false, rafId = 0;
+  let lastW = 0, lastH = 0;
 
   const onDown = e => { drag = {x: e.clientX, y: e.clientY, ry: rotYT, rx: rotXT}; };
   const onMove = e => {
@@ -3350,18 +3376,25 @@ export function createDish3D(canvas, dish) {
   addEventListener('pointerup', onUp);
 
   function size() {
-    const w = Math.max(120, canvas.clientWidth), h = Math.max(120, canvas.clientHeight);
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.round(rect.width || canvas.clientWidth || 340);
+    const h = Math.round(rect.height || canvas.clientHeight || 280);
+    if (w > 10 && h > 10 && (w !== lastW || h !== lastH)) {
+      lastW = w;
+      lastH = h;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
   }
   size();
 
   function tick() {
     if (dead) return;
+    size();
     t += 0.016;
-    explode += (explodeTarget - explode) * 0.07;
-    if (!drag) rotYT += 0.0045;
+    explode += (explodeTarget - explode) * 0.08;
+    if (!drag) rotYT += 0.005;
     rotY += (rotYT - rotY) * 0.1;
     rotX += (rotXT - rotX) * 0.1;
     root.rotation.y = rotY;
@@ -3371,7 +3404,7 @@ export function createDish3D(canvas, dish) {
       const bob = Math.sin(t * 2.1 + L.phase) * 0.045 * explode;
       L.mesh.position.y = lerp(L.baseY, L.targetY, explode) + bob;
       L.mesh.rotation.y = Math.sin(t * 0.7 + idx) * 0.24 * explode;
-      const sc = lerp(0.55, 1.0, Math.min(1, explode * 1.2));
+      const sc = lerp(0.65, 1.05, Math.min(1, explode * 1.15));
       L.mesh.scale.setScalar(sc);
     });
 
@@ -3387,6 +3420,7 @@ export function createDish3D(canvas, dish) {
 
   return {
     setExplode(v) { explodeTarget = clamp(v, 0, 1); },
+    toggle() { explodeTarget = explodeTarget > 0.5 ? 0 : 1; return explodeTarget > 0.5; },
     get exploded() { return explodeTarget > 0.5; },
     resize: size,
     dispose() {
