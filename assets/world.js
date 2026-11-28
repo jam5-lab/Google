@@ -277,7 +277,6 @@ export async function createWorld(canvas, opts = {}) {
 
   const paving = tex('assets/tex/paving.jpg', [12, 9]);
 
-  // Downtown Asphalt Road Texture with subtle urban reflections & lane markings
   const cityRoadTex = ctex(
     512,
     512,
@@ -290,7 +289,6 @@ export async function createWorld(canvas, opts = {}) {
         g.fillStyle = `rgba(${34 + v},${42 + v},${47 + v},0.35)`;
         g.fillRect(r() * w, r() * h, 2, 2);
       }
-      // Subtle warm streetlamp light reflection streaks on asphalt
       const rg = g.createLinearGradient(0, 0, w, 0);
       rg.addColorStop(0.0, 'rgba(255,188,108,0.06)');
       rg.addColorStop(0.25, 'rgba(255,188,108,0.14)');
@@ -537,25 +535,20 @@ export async function createWorld(canvas, opts = {}) {
   const CITY = new THREE.Group();
   scene.add(CITY);
 
-  // Expansive downtown asphalt street network stretching around the restaurant district
   const roadMesh = add(new THREE.PlaneGeometry(1100, 1100), M.asphalt, 0, GROUND_Y, -40, CITY, -Math.PI / 2);
   roadMesh.receiveShadow = !mobile;
 
-  // Main cross-avenue in front of the restaurant (z = 29..46) & perpendicular side street on the right (x = 34..48)
   const laneMarkMat = new THREE.MeshBasicMaterial({color: 0xd8c398, transparent: true, opacity: 0.72});
   const whiteStripeMat = new THREE.MeshBasicMaterial({color: 0xe6dfd0, transparent: true, opacity: 0.78});
 
-  // Dashed center/lane lines along the foreground downtown avenue
   for (let lx = -140; lx <= 140; lx += 8.5) {
     if (Math.abs(lx) < 8) continue;
     add(box(4.2, 0.02, 0.24), laneMarkMat, lx, GROUND_Y + 0.015, 37.5, CITY);
   }
-  // Pedestrian crosswalk stripes leading up to the restaurant entrance boulevard
   for (let i = -5; i <= 5; i++) {
     add(box(0.65, 0.02, 4.2), whiteStripeMat, i * 1.45, GROUND_Y + 0.015, 31.2, CITY);
   }
 
-  // Tall modern downtown streetlamps lining the boulevard & sidewalks
   function streetLamp(x, y, z, parent = CITY) {
     const g = new THREE.Group();
     g.position.set(x, y, z);
@@ -767,13 +760,11 @@ export async function createWorld(canvas, opts = {}) {
   const EXT = new THREE.Group();
   scene.add(EXT);
 
-  // Main restaurant downtown plaza platform
   add(box(44, 1.5, 34), M.stoneDark, 0, -0.76, -9.5, EXT);
   add(new THREE.PlaneGeometry(43.6, 33.6), M.stoneDark, 0, -0.005, -9.5, EXT, -Math.PI / 2);
   add(box(44.6, 0.28, 0.65), M.woodDeep, 0, 0.08, 7.35, EXT);
   [-22.1, 22.1].forEach(sx => add(box(0.65, 0.28, 34.4), M.woodDeep, sx, 0.08, -9.5, EXT));
 
-  // Downtown Stone Promenade Walkway with Crimson Japanese Railings (z = 29 down to z = 7.1)
   const promenadeY = z => {
     const t = clamp((z - 7.1) / (29.0 - 7.1), 0, 1);
     return -t * 0.15;
@@ -796,7 +787,6 @@ export async function createWorld(canvas, opts = {}) {
 
       const walkDeck = add(box(wWalk, 0.28, dz + 0.08), M.sidewalkStone, 0, ym - 0.14, zm, EXT, -slope);
       walkDeck.receiveShadow = !mobile;
-      // Golden inlay strip along walkway center
       add(box(0.12, 0.02, dz + 0.08), M.gold, 0, ym + 0.005, zm, EXT, -slope);
 
       [-1, 1].forEach(sd => {
@@ -819,12 +809,9 @@ export async function createWorld(canvas, opts = {}) {
       });
     }
 
-    // Wide Downtown Sidewalk & Plaza Forecourt (z = 29..46)
     add(box(96, 1.4, 17), M.sidewalkStone, 0, promenadeY(29) - 0.72, 37.5, EXT);
-    // Raised stone curb edging the downtown street at z = 45.8
     add(box(120, 0.22, 0.55), M.stoneDark, 0, GROUND_Y + 0.11, 45.8, EXT);
 
-    // Warm Japanese lanterns lining both sides of the promenade & plaza
     [8.2, 14.2, 20.6, 26.8].forEach((lz, idx) => {
       const ly = promenadeY(lz);
       const wW = lerp(6.6, 9.2, (lz - z0) / (z1 - z0));
@@ -832,7 +819,6 @@ export async function createWorld(canvas, opts = {}) {
         japaneseLantern(sd * (wW / 2 + 0.52), ly - 0.18, lz, idx === 3 ? 1.15 : 0.92, EXT, true);
       });
     });
-    // Plaza perimeter lanterns & downtown streetlamps
     [-19.5, -13.5, -7.8, 7.8, 13.5, 19.5].forEach(lx => {
       japaneseLantern(lx, 0.02, 6.7, 0.95, EXT, true);
     });
@@ -908,7 +894,6 @@ export async function createWorld(canvas, opts = {}) {
   porchRoof.position.set(0, 6.65, 2.55);
   BUILDING.add(porchRoof);
 
-  // SIGNATURE HANGING FABRIC BANNER (NOREN) with Sakura Al Arab circular logo
   {
     const norenCanvas = document.createElement('canvas');
     norenCanvas.width = 512;
@@ -1530,7 +1515,6 @@ export async function createWorld(canvas, opts = {}) {
   });
   const beaconMat = new THREE.MeshBasicMaterial({color: 0xffd58a, toneMapped: false});
 
-  // Surrounding mid-rise downtown buildings flanking the avenue so the restaurant sits right inside a busy city district
   {
     const midBlockMat = S({
       map: winTex,
@@ -1556,7 +1540,6 @@ export async function createWorld(canvas, opts = {}) {
       EXT.add(bg);
       add(box(bw, bh, bd), midBlockMat, 0, bh / 2, 0, bg);
       add(box(bw + 0.5, 0.45, bd + 0.5), silverFrameMat, 0, bh + 0.2, 0, bg);
-      // Warm ground-floor retail/cafe storefront glow facing the street
       add(box(bw * 0.78, 2.2, bd + 0.16), M.paperSoft, 0, 1.3, 0, bg);
     });
   }
@@ -1701,7 +1684,6 @@ export async function createWorld(canvas, opts = {}) {
     buildNajdiTower(43, -46, 3.5, 13.4, EXT, false);
   }
 
-  // Far-left traditional Japanese Pagoda on a sakura garden knoll
   {
     const DP = new THREE.Group();
     DP.position.set(-50, GROUND_Y, -74);
@@ -1719,7 +1701,6 @@ export async function createWorld(canvas, opts = {}) {
     add(cyl(0.14, 0.2, 6.2, 8), M.gold, 0, py + 2.4, 0, DP);
   }
 
-  // Exterior Warm Architectural & Downtown Lights
   warmLight(0, 4.4, 5.2, 58, 22, 0xffb159, false);
   warmLight(-9.5, 4.0, 5.5, 34, 18, 0xffa850, false);
   warmLight(9.5, 4.0, 5.5, 34, 18, 0xffa850, false);
